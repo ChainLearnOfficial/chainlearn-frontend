@@ -14,6 +14,12 @@ vi.mock("./client", () => ({
     put: vi.fn(),
     delete: vi.fn(),
   },
+  requireApiData: <T>(data: T | null): T => {
+    if (data === null) {
+      throw new Error("The API returned an empty response body.");
+    }
+    return data;
+  },
 }));
 
 import { apiClient } from "./client";
@@ -28,11 +34,43 @@ beforeEach(() => {
 
 describe("auth API", () => {
   describe("getChallenge", () => {
-    it("fetches a challenge for a wallet address", async () => {
+    it("fetches a challenge for a wallet address with cache bypassed", async () => {
       mockGet.mockResolvedValue({ data: { challenge: "abc123" }, success: true });
       const result = await getChallenge("GABC");
       expect(result).toBe("abc123");
-      expect(mockGet).toHaveBeenCalledWith("/auth/challenge?address=GABC");
+      expect(mockGet).toHaveBeenCalledWith(
+        "/auth/challenge?address=GABC",
+        undefined,
+        undefined,
+        { bypassCache: true }
+      );
+    });
+
+    it("hits the network on consecutive calls and returns distinct challenges", async () => {
+      mockGet
+        .mockResolvedValueOnce({ data: { challenge: "nonce-1" }, success: true })
+        .mockResolvedValueOnce({ data: { challenge: "nonce-2" }, success: true });
+
+      const first = await getChallenge("GABC");
+      const second = await getChallenge("GABC");
+
+      expect(first).toBe("nonce-1");
+      expect(second).toBe("nonce-2");
+      expect(mockGet).toHaveBeenCalledTimes(2);
+      expect(mockGet).toHaveBeenNthCalledWith(
+        1,
+        "/auth/challenge?address=GABC",
+        undefined,
+        undefined,
+        { bypassCache: true }
+      );
+      expect(mockGet).toHaveBeenNthCalledWith(
+        2,
+        "/auth/challenge?address=GABC",
+        undefined,
+        undefined,
+        { bypassCache: true }
+      );
     });
 
     it("throws on API error", async () => {
@@ -47,10 +85,15 @@ describe("auth API", () => {
       mockPost.mockResolvedValue({ data: tokens, success: true });
       const result = await verifySignature("GABC", "sig");
       expect(result).toEqual(tokens);
-      expect(mockPost).toHaveBeenCalledWith("/auth/verify", {
-        walletAddress: "GABC",
-        signedChallenge: "sig",
-      });
+      expect(mockPost).toHaveBeenCalledWith(
+        "/auth/verify",
+        {
+          walletAddress: "GABC",
+          signedChallenge: "sig",
+        },
+        undefined,
+        undefined
+      );
     });
 
     it("throws on invalid signature", async () => {
@@ -65,7 +108,7 @@ describe("auth API", () => {
       mockGet.mockResolvedValue({ data: profile, success: true });
       const result = await getProfile("jwt-token");
       expect(result).toEqual(profile);
-      expect(mockGet).toHaveBeenCalledWith("/auth/profile", "jwt-token");
+      expect(mockGet).toHaveBeenCalledWith("/auth/profile", "jwt-token", undefined);
     });
 
     it("throws on unauthorized", async () => {
@@ -83,7 +126,8 @@ describe("auth API", () => {
       expect(mockPut).toHaveBeenCalledWith(
         "/auth/profile",
         { displayName: "New Name" },
-        "jwt"
+        "jwt",
+        undefined
       );
     });
 
@@ -99,9 +143,14 @@ describe("auth API", () => {
       mockPost.mockResolvedValue({ data: tokens, success: true });
       const result = await refreshToken("old-rt");
       expect(result).toEqual(tokens);
-      expect(mockPost).toHaveBeenCalledWith("/auth/refresh", {
-        refreshToken: "old-rt",
-      });
+      expect(mockPost).toHaveBeenCalledWith(
+        "/auth/refresh",
+        {
+          refreshToken: "old-rt",
+        },
+        undefined,
+        undefined
+      );
     });
 
     it("throws on expired refresh token", async () => {
