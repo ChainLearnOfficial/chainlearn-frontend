@@ -4,17 +4,19 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, XCircle, ChevronRight, Trophy, Clock, AlertTriangle } from "lucide-react";
+import {
+  CheckCircle,
+  XCircle,
+  ChevronLeft,
+  ChevronRight,
+  Trophy,
+  Clock,
+  AlertTriangle,
+  Loader2,
+} from "lucide-react";
 import type { Quiz, QuizAttempt, QuizQuestion } from "@/types/quiz";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ResultsScreen } from "@/components/course/results-screen";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Loader2,
-} from "lucide-react";
-import type { Quiz, QuizAttempt } from "@/types/quiz";
 
 interface QuizInterfaceProps {
   quiz: Quiz;
@@ -139,12 +141,13 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
   // ── Question view ─────────────────────────────────────────────────────────
   return (
     <Card className={cn("max-w-2xl mx-auto", className)}>
-      <CardHeader>
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-sm text-gray-500">
-            Question {currentIndex + 1} of {quiz.questions.length}
-          </span>
-          <div className="flex items-center gap-2">
+      <CardHeader className="pb-3">
+        {/* Title row */}
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base font-semibold text-gray-900 dark:text-gray-100 truncate">
+            {quiz.title}
+          </CardTitle>
+          <div className="flex items-center gap-3 flex-shrink-0 ml-3">
             {/* #499 — Show time remaining when quiz has time limit */}
             {timeRemaining !== null && !attempt && (
               <span
@@ -153,20 +156,11 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
                   timeRemaining <= 60 ? "text-red-600 animate-pulse" : "text-gray-600"
                 )}
               >
-                <Clock className="h-4 w-4" />
+                <Clock className="h-4 w-4" aria-hidden="true" />
                 {formatTime(timeRemaining)}
               </span>
             )}
-            <span className="text-sm font-medium text-primary-600">
-              {quiz.title}
-      <CardHeader className="pb-3">
-        {/* Title row */}
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-base font-semibold text-gray-900 dark:text-gray-100 truncate">
-            {quiz.title}
-          </CardTitle>
-          <div className="flex items-center gap-3 flex-shrink-0 ml-3">
-            {quiz.timeLimitMinutes && (
+            {quiz.timeLimitMinutes && timeRemaining === null && (
               <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 {quiz.timeLimitMinutes}m
