@@ -1,4 +1,5 @@
 import { apiClient, requireApiData } from "./client";
+import { encodePathParam } from "./path";
 import { getValidToken } from "./auth";
 import type { PaginatedResponse } from "@/types/api";
 import { getQuiz, submitQuiz } from "./quizzes";
@@ -77,7 +78,11 @@ export async function getCourse(
   jwt?: string,
   signal?: AbortSignal
 ): Promise<Course> {
-  const response = await apiClient.get<Course>(`/courses/${courseId}`, jwt, signal);
+  const response = await apiClient.get<Course>(
+    `/courses/${encodePathParam(courseId, "courseId")}`,
+    jwt,
+    signal
+  );
   return requireApiData(response.data);
 }
 

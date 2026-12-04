@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { apiClient, requireApiData } from "@/lib/api/client";
+import { encodePathParam } from "@/lib/api/path";
 import type { CredentialNFT } from "@/types/stellar";
 
 interface PageProps {
