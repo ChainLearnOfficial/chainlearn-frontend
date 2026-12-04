@@ -124,11 +124,10 @@ export default function OnboardingPage() {
         className="text-center text-lg"
       />
       <Button
-        onClick={() => setStep(1)}
+        onClick={handleNext}
         disabled={validateDisplayName(displayName) !== null}
         className="w-full"
       >
-      <Button onClick={handleNext} className="w-full">
         Continue <ArrowRight className="h-4 w-4 ml-1" />
       </Button>
     </div>,
