@@ -18,7 +18,8 @@ export async function getChallenge(
   const response = await apiClient.get<{ challenge: string }>(
     `/auth/challenge?address=${encodeURIComponent(walletAddress)}`,
     undefined,
-    signal
+    signal,
+    { bypassCache: true }
   );
   return requireApiData(response.data).challenge;
 }
