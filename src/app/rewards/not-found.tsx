@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Gift, ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
@@ -17,17 +17,19 @@ export default function NotFound() {
         earn rewards and track your progress.
       </p>
       <div className="flex items-center gap-4">
-        <Link href="/rewards">
-          <Button variant="outline" className="gap-2">
-            <ArrowLeft className="h-4 w-4" />
-            View Rewards
-          </Button>
+        <Link
+          href="/rewards"
+          className={buttonVariants({ variant: "outline", className: "gap-2" })}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          View Rewards
         </Link>
-        <Link href="/">
-          <Button className="gap-2">
-            <Gift className="h-4 w-4" />
-            Back to Home
-          </Button>
+        <Link
+          href="/"
+          className={buttonVariants({ className: "gap-2" })}
+        >
+          <Gift className="h-4 w-4" />
+          Back to Home
         </Link>
       </div>
     </div>

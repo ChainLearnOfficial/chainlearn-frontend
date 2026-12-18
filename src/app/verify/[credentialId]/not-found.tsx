@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Shield, ArrowLeft } from "lucide-react";
 
 export default function NotFound() {
@@ -17,17 +17,19 @@ export default function NotFound() {
         the ID is incorrect.
       </p>
       <div className="flex items-center gap-4">
-        <Link href="/">
-          <Button variant="outline" className="gap-2">
-            <ArrowLeft className="h-4 w-4" />
-            Back to Home
-          </Button>
+        <Link
+          href="/"
+          className={buttonVariants({ variant: "outline", className: "gap-2" })}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Home
         </Link>
-        <Link href="/credentials">
-          <Button className="gap-2">
-            <Shield className="h-4 w-4" />
-            View Credentials
-          </Button>
+        <Link
+          href="/credentials"
+          className={buttonVariants({ className: "gap-2" })}
+        >
+          <Shield className="h-4 w-4" />
+          View Credentials
         </Link>
       </div>
     </div>
