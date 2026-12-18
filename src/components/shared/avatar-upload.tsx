@@ -75,14 +75,30 @@ export function AvatarUpload({ currentAvatarUrl, name, onUpload }: AvatarUploadP
   const imageUrlRef = useRef<string | null>(null);
   const { addToast } = useToastContext();
 
-  // Cleanup object URL on unmount
-  useEffect(() => {
-    return () => {
-      if (imageUrlRef.current) {
-        URL.revokeObjectURL(imageUrlRef.current);
-      }
-    };
+  const revokeImageUrl = useCallback(() => {
+    if (imageUrlRef.current) {
+      URL.revokeObjectURL(imageUrlRef.current);
+      imageUrlRef.current = null;
+    }
   }, []);
+
+  // Safety net: revoke any outstanding blob URL on unmount
+  useEffect(() => revokeImageUrl, [revokeImageUrl]);
+
+  // Every path that closes the crop dialog (Cancel, Escape, overlay click,
+  // successful save) goes through here so the blob URL is always released.
+  const closeCropDialog = useCallback(() => {
+    revokeImageUrl();
+    setImageSrc(null);
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setCroppedAreaPixels(null);
+    setIsCropDialogOpen(false);
+    // Allow re-selecting the same file after closing
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  }, [revokeImageUrl]);
 
   const onFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -96,9 +112,7 @@ export function AvatarUpload({ currentAvatarUrl, name, onUpload }: AvatarUploadP
         return;
       }
       // Revoke previous object URL if exists
-      if (imageUrlRef.current) {
-        URL.revokeObjectURL(imageUrlRef.current);
-      }
+      revokeImageUrl();
       const imageDataUrl = URL.createObjectURL(file);
       imageUrlRef.current = imageDataUrl;
       setImageSrc(imageDataUrl);
@@ -119,13 +133,7 @@ export function AvatarUpload({ currentAvatarUrl, name, onUpload }: AvatarUploadP
       if (croppedImageFile) {
         await onUpload(croppedImageFile);
         addToast('Avatar updated successfully', 'success');
-        setIsCropDialogOpen(false);
-        // Revoke object URL and reset state
-        if (imageUrlRef.current) {
-          URL.revokeObjectURL(imageUrlRef.current);
-          imageUrlRef.current = null;
-        }
-        setImageSrc(null);
+        closeCropDialog();
       }
     } catch (e) {
       
@@ -160,17 +168,16 @@ export function AvatarUpload({ currentAvatarUrl, name, onUpload }: AvatarUploadP
         />
       </div>
 
-      <Dialog open={isCropDialogOpen} onOpenChange={(open) => {
-        if (!open) {
-          // Cleanup object URL when dialog closes
-          if (imageUrlRef.current) {
-            URL.revokeObjectURL(imageUrlRef.current);
-            imageUrlRef.current = null;
+      <Dialog
+        open={isCropDialogOpen}
+        onOpenChange={(open) => {
+          if (open) {
+            setIsCropDialogOpen(true);
+          } else {
+            closeCropDialog();
           }
-          setImageSrc(null);
-        }
-        setIsCropDialogOpen(open);
-      }}>
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Crop Image</DialogTitle>
@@ -191,7 +198,7 @@ export function AvatarUpload({ currentAvatarUrl, name, onUpload }: AvatarUploadP
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => setIsCropDialogOpen(false)}
+              onClick={closeCropDialog}
               disabled={isUploading}
             >
               Cancel
