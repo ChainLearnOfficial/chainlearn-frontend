@@ -29,13 +29,13 @@ describe("Nav", () => {
     mockUsePathname.mockReturnValue("/dashboard");
     render(<Sidebar />);
     const dashLink = screen.getByRole("link", { name: /dashboard/i });
-    expect(dashLink.className).toContain("bg-primary-100");
+    expect(dashLink.className).toContain("bg-stellar-purple");
   });
 
   it("does not mark inactive links as active", () => {
     mockUsePathname.mockReturnValue("/dashboard");
     render(<Sidebar />);
     const coursesLink = screen.getByRole("link", { name: /courses/i });
-    expect(coursesLink.className).not.toContain("bg-primary-100");
+    expect(coursesLink.className).not.toContain("bg-stellar-purple");
   });
 });
