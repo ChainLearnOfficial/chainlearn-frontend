@@ -6,7 +6,7 @@ import { useRewards } from "@/lib/hooks/use-rewards";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TokenBalance } from "@/components/rewards/token-balance";
 import { ClaimButton } from "@/components/rewards/claim-button";
-import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
+import { LoadingSkeleton, RewardsSkeleton } from "@/components/shared/loading-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useToastContext } from "@/components/shared/toast";
 import { Gift, Coins, TrendingUp } from "lucide-react";
@@ -34,18 +34,10 @@ export default function RewardsPage() {
     }
   };
 
-  if (!ready) {
+  if (!ready || loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <LoadingSkeleton count={4} />
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-8">
-        <LoadingSkeleton count={4} />
+        <RewardsSkeleton />
       </div>
     );
   }

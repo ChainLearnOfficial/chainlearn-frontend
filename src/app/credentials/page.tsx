@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
+import { CredentialCardSkeleton } from "@/components/shared/loading-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Award, Shield, Search } from "lucide-react";
 
@@ -79,18 +79,18 @@ export default function CredentialsPage() {
     return sorted;
   }, [credentials, courseId, debouncedSearch, sort]);
 
-  if (!ready) {
+  if (!ready || loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <LoadingSkeleton count={4} />
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-8">
-        <LoadingSkeleton count={4} />
+        <div
+          role="status"
+          aria-label="Loading credentials"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {Array.from({ length: 6 }).map((_, index) => (
+            <CredentialCardSkeleton key={index} />
+          ))}
+        </div>
       </div>
     );
   }
