@@ -70,7 +70,6 @@ class ErrorBoundaryInner extends React.Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
 > {
-  private retryDelays: number[] = [];
   private errorReporter: ErrorReportService;
   private isDevelopment: boolean;
 
