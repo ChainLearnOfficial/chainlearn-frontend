@@ -20,7 +20,12 @@ beforeEach(() => {
 describe("quizzes API", () => {
   describe("getQuiz", () => {
     it("fetches a quiz by course ID", async () => {
-      const quiz = { id: "q1", courseId: "c1", title: "Intro Quiz", questions: [] };
+      const quiz = {
+        id: "q1",
+        courseId: "c1",
+        title: "Intro Quiz",
+        questions: [],
+      };
       mockGet.mockResolvedValue({ data: quiz, success: true });
       const result = await getQuiz("c1", "jwt");
       expect(result).toEqual(quiz);
@@ -44,10 +49,17 @@ describe("quizzes API", () => {
     it("submits answers and returns attempt", async () => {
       const attempt = { id: "a1", quizId: "q1", score: 90, passed: true };
       mockPost.mockResolvedValue({ data: attempt, success: true });
-      const submission = { quizId: "q1", answers: [{ questionId: "1", selectedOption: 0 }] };
+      const submission = {
+        quizId: "q1",
+        answers: [{ questionId: "1", selectedOption: 0 }],
+      };
       const result = await submitQuiz(submission as never, "jwt");
       expect(result).toEqual(attempt);
-      expect(mockPost).toHaveBeenCalledWith("/quizzes/q1/submit", submission, "jwt");
+      expect(mockPost).toHaveBeenCalledWith(
+        "/quizzes/q1/submit",
+        submission,
+        "jwt"
+      );
     });
 
     it("throws on invalid submission", async () => {

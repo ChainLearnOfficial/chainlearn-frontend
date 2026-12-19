@@ -4,7 +4,8 @@ import type { WalletProviderId } from "@/lib/stellar/wallet";
 
 function setSessionCookie(token: string | null) {
   if (typeof document === "undefined") return;
-  const isSecure = typeof window !== "undefined" && window.location.protocol === "https:";
+  const isSecure =
+    typeof window !== "undefined" && window.location.protocol === "https:";
   if (token) {
     document.cookie = `chainlearn-session=${token}; path=/; max-age=86400; SameSite=Lax; Secure`;
     const secureFlag = isSecure ? "; Secure" : "";
@@ -81,9 +82,7 @@ export const useAuthStore = create<AuthState>()(
           refreshToken: refreshToken ?? null,
           isAuthenticated: true,
           isConnecting: false,
-          tokenExpiresAt: expiresIn
-            ? Date.now() + expiresIn * 1000
-            : null,
+          tokenExpiresAt: expiresIn ? Date.now() + expiresIn * 1000 : null,
           error: null,
         });
       },

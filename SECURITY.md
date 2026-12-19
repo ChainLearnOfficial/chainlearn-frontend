@@ -17,12 +17,12 @@ obfuscator fingerprints, the workflow runs on every push and pull request,
 
 ### What each layer covers
 
-| Job | Tooling | Covers |
-|---|---|---|
+| Job                        | Tooling                                                                                                                  | Covers                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Signature & heuristic scan | `scripts/security/scan-malware.mjs`, YARA (`scripts/security/rules/malware.yar`), `scripts/security/check-workflows.mjs` | PolinRider v1/v2 payload markers, propagation scripts (`temp_auto_push.bat`), TasksJacker `tasks.json` droppers, known malicious npm packages, C2 hosts/blockchain dead-drops, fake-font payloads, `eval`+decoder chains, download-and-execute pipes, env-var stealers, off-registry lockfile resolutions, npm lifecycle scripts, workflow hardening (unpinned actions, script injection, `pull_request_target` misuse, `--no-verify`, force pushes) |
-| Dependency integrity | `npm ci --ignore-scripts`, `npm audit`, `npm audit signatures`, SBOM (CycloneDX) | Known advisories, registry-signature/provenance verification, install-time code execution (never runs dependency scripts), SBOM for audit trails |
-| Secret & stealer scan | Gitleaks over full history | Committed credentials and token stealers — both injected by malware and abused to spread it |
-| Antivirus scan | ClamAV over all files | Known malware families in committed binaries/assets (droppers, PE/ELF payloads) beyond the JS-focused signatures |
+| Dependency integrity       | `npm ci --ignore-scripts`, `npm audit`, `npm audit signatures`, SBOM (CycloneDX)                                         | Known advisories, registry-signature/provenance verification, install-time code execution (never runs dependency scripts), SBOM for audit trails                                                                                                                                                                                                                                                                                                     |
+| Secret & stealer scan      | Gitleaks over full history                                                                                               | Committed credentials and token stealers — both injected by malware and abused to spread it                                                                                                                                                                                                                                                                                                                                                          |
+| Antivirus scan             | ClamAV over all files                                                                                                    | Known malware families in committed binaries/assets (droppers, PE/ELF payloads) beyond the JS-focused signatures                                                                                                                                                                                                                                                                                                                                     |
 
 Every action is pinned to a full commit SHA, and dependencies are never
 installed with lifecycle scripts inside this workflow, so the scanners cannot
@@ -49,7 +49,7 @@ No CI can guarantee protection from "every type" of malware. Residual risk:
   advisory debt (a `next` 14 → 16 critical upgrade and related major bumps —
   tracked as a separate issue). The step still runs on every PR and emits a
   warning annotation; flip it to blocking once `npm audit --audit-level=high`
-  is clean. The *malware* gates (malicious packages, lifecycle scripts,
+  is clean. The _malware_ gates (malicious packages, lifecycle scripts,
   off-registry resolutions, signatures) remain fully blocking.
 
 ### Maintainer checklist (do these once)

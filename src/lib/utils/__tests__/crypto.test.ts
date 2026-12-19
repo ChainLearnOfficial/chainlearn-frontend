@@ -32,9 +32,7 @@ describe("hmacSign / verifySignature", () => {
 
   it("fails verification when the data is tampered with", async () => {
     const signature = await hmacSign("payload", "secret");
-    expect(await verifySignature("tampered", signature, "secret")).toBe(
-      false
-    );
+    expect(await verifySignature("tampered", signature, "secret")).toBe(false);
   });
 
   it("fails verification for a malformed signature", async () => {

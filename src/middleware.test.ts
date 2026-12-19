@@ -22,7 +22,10 @@ const VALID_SESSION = makeJwt({
  * `nextUrl` is a URL plus the `clone()` NextURL adds, which the middleware uses
  * to build redirect targets.
  */
-function makeNextUrl(pathname: string, search: string): URL & { clone: () => URL } {
+function makeNextUrl(
+  pathname: string,
+  search: string
+): URL & { clone: () => URL } {
   const url = new URL(`${pathname}${search}`, ORIGIN) as URL & {
     clone: () => URL;
   };
@@ -64,12 +67,15 @@ const PROTECTED = [
 const PUBLIC = ["/", "/courses", "/verify/cred-123"];
 
 describe("protected routes", () => {
-  it.each(PROTECTED)("redirects %s to /connect without a session", (pathname) => {
-    const target = redirectTarget(middleware(makeRequest(pathname)));
+  it.each(PROTECTED)(
+    "redirects %s to /connect without a session",
+    (pathname) => {
+      const target = redirectTarget(middleware(makeRequest(pathname)));
 
-    expect(target).not.toBeNull();
-    expect(target?.pathname).toBe("/connect");
-  });
+      expect(target).not.toBeNull();
+      expect(target?.pathname).toBe("/connect");
+    }
+  );
 
   it.each(PROTECTED)("allows %s with a valid session", (pathname) => {
     expect(
@@ -107,15 +113,12 @@ describe("protected routes", () => {
     "..",
     "eyJhbGciOiJub25lIn0.e30.c2ln",
     "eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjE5MDAwMDAwMDB9.a",
-  ])(
-    "rejects malformed session token %s and clears the cookie",
-    (token) => {
-      const response = middleware(makeRequest("/dashboard", token));
+  ])("rejects malformed session token %s and clears the cookie", (token) => {
+    const response = middleware(makeRequest("/dashboard", token));
 
-      expect(redirectTarget(response)?.pathname).toBe("/connect");
-      expect(response.cookies.get("chainlearn-session")?.value).toBe("");
-    }
-  );
+    expect(redirectTarget(response)?.pathname).toBe("/connect");
+    expect(response.cookies.get("chainlearn-session")?.value).toBe("");
+  });
 });
 
 describe("public routes", () => {
@@ -131,9 +134,9 @@ describe("public routes", () => {
 
   it("treats the /courses listing as public but its detail pages as protected", () => {
     expect(redirectTarget(middleware(makeRequest("/courses")))).toBeNull();
-    expect(redirectTarget(middleware(makeRequest("/courses/abc")))?.pathname).toBe(
-      "/connect"
-    );
+    expect(
+      redirectTarget(middleware(makeRequest("/courses/abc")))?.pathname
+    ).toBe("/connect");
   });
 
   it("allows /connect when signed out", () => {
@@ -144,13 +147,15 @@ describe("public routes", () => {
 describe("auth routes", () => {
   it("bounces a signed-in visitor away from /connect", () => {
     expect(
-      redirectTarget(middleware(makeRequest("/connect", VALID_SESSION)))?.pathname
+      redirectTarget(middleware(makeRequest("/connect", VALID_SESSION)))
+        ?.pathname
     ).toBe("/dashboard");
   });
 
   it("bounces a signed-in visitor away from /onboarding", () => {
     expect(
-      redirectTarget(middleware(makeRequest("/onboarding", VALID_SESSION)))?.pathname
+      redirectTarget(middleware(makeRequest("/onboarding", VALID_SESSION)))
+        ?.pathname
     ).toBe("/dashboard");
   });
 
@@ -171,7 +176,9 @@ describe("auth routes", () => {
 describe("open redirect protection (#541)", () => {
   it("rejects an absolute https URL in the redirect parameter", () => {
     const target = redirectTarget(
-      middleware(makeRequest("/connect", "jwt-abc", "?redirect=https://evil.com"))
+      middleware(
+        makeRequest("/connect", "jwt-abc", "?redirect=https://evil.com")
+      )
     );
 
     expect(target?.pathname).toBe("/dashboard");
@@ -206,7 +213,9 @@ describe("open redirect protection (#541)", () => {
 
   it("still honours a safe relative path", () => {
     const target = redirectTarget(
-      middleware(makeRequest("/connect", "jwt-abc", "?redirect=/courses/course-1/quiz"))
+      middleware(
+        makeRequest("/connect", "jwt-abc", "?redirect=/courses/course-1/quiz")
+      )
     );
 
     expect(target?.pathname).toBe("/courses/course-1/quiz");
@@ -230,7 +239,13 @@ describe("open redirect protection (#518)", () => {
     "http:evil.com",
   ])("rejects protocol scheme %s", (redirect) => {
     const target = redirectTarget(
-      middleware(makeRequest("/connect", "jwt-abc", `?redirect=${encodeURIComponent(redirect)}`))
+      middleware(
+        makeRequest(
+          "/connect",
+          "jwt-abc",
+          `?redirect=${encodeURIComponent(redirect)}`
+        )
+      )
     );
 
     expect(target?.pathname).toBe("/dashboard");
@@ -238,7 +253,9 @@ describe("open redirect protection (#518)", () => {
 
   it("rejects a scheme embedded after a leading slash", () => {
     const target = redirectTarget(
-      middleware(makeRequest("/connect", "jwt-abc", "?redirect=/javascript:alert(1)"))
+      middleware(
+        makeRequest("/connect", "jwt-abc", "?redirect=/javascript:alert(1)")
+      )
     );
 
     expect(target?.pathname).toBe("/dashboard");
@@ -246,9 +263,7 @@ describe("open redirect protection (#518)", () => {
 
   it("rejects control characters used in parser-differential bypasses", () => {
     const target = redirectTarget(
-      middleware(
-        makeRequest("/connect", "jwt-abc", "?redirect=/%09/evil.com")
-      )
+      middleware(makeRequest("/connect", "jwt-abc", "?redirect=/%09/evil.com"))
     );
 
     expect(target?.pathname).toBe("/dashboard");
@@ -256,7 +271,9 @@ describe("open redirect protection (#518)", () => {
 
   it("still allows a normal internal path", () => {
     const target = redirectTarget(
-      middleware(makeRequest("/connect", "jwt-abc", "?redirect=/dashboard/settings"))
+      middleware(
+        makeRequest("/connect", "jwt-abc", "?redirect=/dashboard/settings")
+      )
     );
 
     expect(target?.pathname).toBe("/dashboard/settings");

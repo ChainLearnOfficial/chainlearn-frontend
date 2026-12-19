@@ -44,7 +44,8 @@ export const useCourseStore = create<CourseState>()(
             : [...prevModuleIds, moduleId];
           const completedCount = completedModuleIds.length;
           const course = state.currentCourse;
-          const totalModules = existing?.totalModules ?? course?.totalModules ?? 0;
+          const totalModules =
+            existing?.totalModules ?? course?.totalModules ?? 0;
           const progressPercent =
             totalModules > 0
               ? Math.round((completedCount / totalModules) * 100)

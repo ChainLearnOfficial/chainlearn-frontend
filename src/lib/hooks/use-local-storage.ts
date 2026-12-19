@@ -4,12 +4,12 @@ import { useEffect, useState, useCallback } from "react";
 
 /**
  * Custom hook for syncing state with localStorage.
- * 
+ *
  * - Handles SSR: returns initial value on server, syncs on client mount
  * - JSON serialization: automatically serializes/deserializes values
  * - Cross-tab sync: listens to storage events from other tabs
  * - Cleanup: removes listener on unmount
- * 
+ *
  * @param key - localStorage key
  * @param initialValue - default value if key doesn't exist
  * @returns [value, setValue] similar to useState
@@ -26,16 +26,15 @@ export function useLocalStorage<T>(
   const setValue = useCallback(
     (value: T | ((val: T) => T)) => {
       try {
-        const valueToStore = value instanceof Function ? value(storedValue) : value;
+        const valueToStore =
+          value instanceof Function ? value(storedValue) : value;
         setStoredValue(valueToStore);
 
         // Save to localStorage
         if (typeof window !== "undefined") {
           window.localStorage.setItem(key, JSON.stringify(valueToStore));
         }
-      } catch (error) {
-        
-      }
+      } catch (error) {}
     },
     [key, storedValue]
   );
@@ -49,9 +48,7 @@ export function useLocalStorage<T>(
       if (item) {
         setStoredValue(JSON.parse(item));
       }
-    } catch (error) {
-      
-    }
+    } catch (error) {}
 
     setIsMounted(true);
   }, [key]);
@@ -65,9 +62,7 @@ export function useLocalStorage<T>(
         if (e.newValue) {
           try {
             setStoredValue(JSON.parse(e.newValue));
-          } catch (error) {
-            
-          }
+          } catch (error) {}
         } else {
           // Reset to initial value when another tab removes the item
           setStoredValue(initialValue);

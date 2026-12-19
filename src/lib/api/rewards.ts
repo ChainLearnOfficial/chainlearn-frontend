@@ -97,7 +97,9 @@ export async function claimReward(
 export async function getClaimables(
   jwt: string,
   signal?: AbortSignal
-): Promise<{ id: string; amount: string; source: string; sourceTitle: string }[]> {
+): Promise<
+  { id: string; amount: string; source: string; sourceTitle: string }[]
+> {
   const validToken = await getValidToken();
   const token = validToken || jwt;
   const response = await apiClient.get<

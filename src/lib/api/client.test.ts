@@ -8,12 +8,18 @@ import { useErrorStore } from "@/store/error-store";
 vi.hoisted(() => {
   const map = new Map<string, string>();
   const storage = {
-    get length() { return map.size; },
+    get length() {
+      return map.size;
+    },
     clear: () => map.clear(),
     getItem: (key: string) => map.get(key) ?? null,
     key: (index: number) => Array.from(map.keys())[index] ?? null,
-    removeItem: (key: string) => { map.delete(key); },
-    setItem: (key: string, value: string) => { map.set(key, value); },
+    removeItem: (key: string) => {
+      map.delete(key);
+    },
+    setItem: (key: string, value: string) => {
+      map.set(key, value);
+    },
   };
   Object.defineProperty(globalThis, "localStorage", {
     value: storage,
@@ -87,7 +93,12 @@ describe("apiClient abort support", () => {
     abortableFetch();
     const controller = new AbortController();
 
-    const request = apiClient.post("/courses/1/enroll", {}, "jwt", controller.signal);
+    const request = apiClient.post(
+      "/courses/1/enroll",
+      {},
+      "jwt",
+      controller.signal
+    );
     controller.abort();
 
     await expect(request).rejects.toMatchObject({ name: "AbortError" });
@@ -145,7 +156,10 @@ describe("apiClient request deduplication", () => {
   it("shares one in-flight request across concurrent callers", async () => {
     let resolveFetch!: (r: Response) => void;
     fetchMock.mockImplementation(
-      () => new Promise<Response>((resolve) => { resolveFetch = resolve; })
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        })
     );
 
     const a = apiClient.get("/dedupe/a");
@@ -160,10 +174,7 @@ describe("apiClient request deduplication", () => {
   it("does not share requests for different URLs", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ data: "x" }));
 
-    await Promise.all([
-      apiClient.get("/dedupe/b"),
-      apiClient.get("/dedupe/c"),
-    ]);
+    await Promise.all([apiClient.get("/dedupe/b"), apiClient.get("/dedupe/c")]);
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -171,8 +182,12 @@ describe("apiClient request deduplication", () => {
   it("issues a fresh request once the shared one has completed", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ data: "y" }));
 
-    await apiClient.get("/dedupe/d", undefined, undefined, { bypassCache: true });
-    await apiClient.get("/dedupe/d", undefined, undefined, { bypassCache: true });
+    await apiClient.get("/dedupe/d", undefined, undefined, {
+      bypassCache: true,
+    });
+    await apiClient.get("/dedupe/d", undefined, undefined, {
+      bypassCache: true,
+    });
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -180,7 +195,10 @@ describe("apiClient request deduplication", () => {
   it("keeps the shared request alive when one of several callers aborts", async () => {
     let resolveFetch!: (r: Response) => void;
     fetchMock.mockImplementation(
-      () => new Promise<Response>((resolve) => { resolveFetch = resolve; })
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        })
     );
 
     const controller = new AbortController();
@@ -206,7 +224,9 @@ describe("apiClient response interceptors", () => {
     } as unknown as Response);
 
     await expect(
-      apiClient.get("/empty-response", undefined, undefined, { bypassCache: true })
+      apiClient.get("/empty-response", undefined, undefined, {
+        bypassCache: true,
+      })
     ).resolves.toEqual({ data: null, success: true });
   });
 
@@ -219,7 +239,9 @@ describe("apiClient response interceptors", () => {
     } as unknown as Response);
 
     await expect(
-      apiClient.get("/blank-response", undefined, undefined, { bypassCache: true })
+      apiClient.get("/blank-response", undefined, undefined, {
+        bypassCache: true,
+      })
     ).resolves.toEqual({ data: null, success: true });
   });
 
@@ -240,7 +262,9 @@ describe("apiClient response interceptors", () => {
 
     try {
       await expect(
-        apiClient.get("/malformed-json", undefined, undefined, { bypassCache: true })
+        apiClient.get("/malformed-json", undefined, undefined, {
+          bypassCache: true,
+        })
       ).rejects.toMatchObject({
         name: "ApiError",
         status: 200,
@@ -254,7 +278,9 @@ describe("apiClient response interceptors", () => {
   });
 
   it("runs onResponse and onSuccess and can transform responses", async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ success: true, data: { value: 10 } }));
+    fetchMock.mockResolvedValue(
+      jsonResponse({ success: true, data: { value: 10 } })
+    );
 
     const remove = apiClient.addResponseInterceptor({
       onSuccess: async (res) => {
@@ -266,12 +292,10 @@ describe("apiClient response interceptors", () => {
     });
 
     try {
-      const result = await apiClient.get<{ value: number; transformed?: boolean }>(
-        "/interceptor-test",
-        undefined,
-        undefined,
-        { bypassCache: true }
-      );
+      const result = await apiClient.get<{
+        value: number;
+        transformed?: boolean;
+      }>("/interceptor-test", undefined, undefined, { bypassCache: true });
       expect((result.data as { transformed?: boolean }).transformed).toBe(true);
     } finally {
       remove();
@@ -296,7 +320,9 @@ describe("apiClient response interceptors", () => {
 
     try {
       await expect(
-        apiClient.get("/error-test", undefined, undefined, { bypassCache: true })
+        apiClient.get("/error-test", undefined, undefined, {
+          bypassCache: true,
+        })
       ).rejects.toThrow();
       expect(loggedErrors.length).toBeGreaterThan(0);
     } finally {
@@ -354,7 +380,8 @@ describe("apiClient retry backoff (issue #311)", () => {
     // The first arg is the human-readable prefix; the second is the
     // structured payload log aggregators can consume verbatim.
     const call = warnSpy.mock.calls.find(
-      (c) => typeof c[0] === "string" && (c[0] as string).includes("ApiClient retry"),
+      (c) =>
+        typeof c[0] === "string" && (c[0] as string).includes("ApiClient retry")
     );
     expect(call).toBeDefined();
     const payload = call![1] as {
@@ -381,18 +408,26 @@ describe("apiClient retry backoff (issue #311)", () => {
 describe("apiClient cache behaviour (issue #312)", () => {
   it("returns a structured clone on a cache hit so callers cannot mutate cached state", async () => {
     // Populate the cache with a single value.
-    fetchMock.mockResolvedValueOnce(jsonResponse({ data: { count: 1, tags: ["a"] } }));
-    const first = await apiClient.get<{ count: number; tags: string[] }>("/clone");
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ data: { count: 1, tags: ["a"] } })
+    );
+    const first = await apiClient.get<{ count: number; tags: string[] }>(
+      "/clone"
+    );
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     // Mutate the value the caller was handed back. Without deep cloning on
     // hit, the mutation would poison the cached entry.
     (first as { data: { count: number; tags: string[] } }).data.count = 999;
-    (first as { data: { count: number; tags: string[] } }).data.tags.push("mutated");
+    (first as { data: { count: number; tags: string[] } }).data.tags.push(
+      "mutated"
+    );
 
     // Second call must not hit the network AND must not observe the caller's
     // mutations.
-    const second = await apiClient.get<{ count: number; tags: string[] }>("/clone");
+    const second = await apiClient.get<{ count: number; tags: string[] }>(
+      "/clone"
+    );
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(second).toEqual({ data: { count: 1, tags: ["a"] } });
   });
@@ -466,7 +501,9 @@ describe("apiClient cache keys (issue #542)", () => {
   });
 
   it("distinguishes different tokens", () => {
-    expect(hashJwtForCacheKey("token-a")).not.toBe(hashJwtForCacheKey("token-b"));
+    expect(hashJwtForCacheKey("token-a")).not.toBe(
+      hashJwtForCacheKey("token-b")
+    );
   });
 
   it("serves a cache hit for the same token and a miss for a different one", async () => {
@@ -481,4 +518,3 @@ describe("apiClient cache keys (issue #542)", () => {
     expect(other).toEqual({ data: "user-2" });
   });
 });
-

@@ -11,8 +11,9 @@ const avatarSizes = {
   lg: "h-14 w-14 text-base",
 } as const;
 
-export interface AvatarProps
-  extends React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root> {
+export interface AvatarProps extends React.ComponentPropsWithoutRef<
+  typeof AvatarPrimitive.Root
+> {
   size?: keyof typeof avatarSizes;
 }
 
@@ -43,12 +44,7 @@ const AvatarImage = React.forwardRef<
     src={src}
     {...props}
   >
-    <Image 
-      src={src || ""} 
-      alt={alt || ""} 
-      fill 
-      sizes="100px" 
-    />
+    <Image src={src || ""} alt={alt || ""} fill sizes="100px" />
   </AvatarPrimitive.Image>
 ));
 AvatarImage.displayName = AvatarPrimitive.Image.displayName;

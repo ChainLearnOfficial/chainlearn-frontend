@@ -30,7 +30,9 @@ describe("AvatarUpload blob URL lifecycle", () => {
   });
 
   function selectImage(container: HTMLElement) {
-    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const input = container.querySelector(
+      'input[type="file"]'
+    ) as HTMLInputElement;
     const file = new File(["img"], "a.png", { type: "image/png" });
     fireEvent.change(input, { target: { files: [file] } });
   }
@@ -47,7 +49,9 @@ describe("AvatarUpload blob URL lifecycle", () => {
     expect(createSpy).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole("button", { name: /cancel/i }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    );
     expect(revokeSpy).toHaveBeenCalledWith("blob:mock-1");
   });
 
@@ -58,7 +62,9 @@ describe("AvatarUpload blob URL lifecycle", () => {
     await screen.findByRole("dialog");
 
     await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    );
     expect(revokeSpy).toHaveBeenCalledWith("blob:mock-1");
   });
 
@@ -69,7 +75,9 @@ describe("AvatarUpload blob URL lifecycle", () => {
       selectImage(container);
       await screen.findByRole("dialog");
       await user.click(screen.getByRole("button", { name: /cancel/i }));
-      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+      );
     }
     expect(createSpy).toHaveBeenCalledTimes(3);
     expect(revokeSpy.mock.calls.map((c) => c[0])).toEqual([

@@ -29,7 +29,10 @@ beforeEach(() => {
 describe("auth API", () => {
   describe("getChallenge", () => {
     it("fetches a challenge for a wallet address", async () => {
-      mockGet.mockResolvedValue({ data: { challenge: "abc123" }, success: true });
+      mockGet.mockResolvedValue({
+        data: { challenge: "abc123" },
+        success: true,
+      });
       const result = await getChallenge("GABC");
       expect(result).toBe("abc123");
       expect(mockGet).toHaveBeenCalledWith("/auth/challenge?address=GABC");
@@ -95,7 +98,11 @@ describe("auth API", () => {
 
   describe("refreshToken", () => {
     it("refreshes tokens with refresh token", async () => {
-      const tokens = { accessToken: "new", refreshToken: "newRt", expiresIn: 3600 };
+      const tokens = {
+        accessToken: "new",
+        refreshToken: "newRt",
+        expiresIn: 3600,
+      };
       mockPost.mockResolvedValue({ data: tokens, success: true });
       const result = await refreshToken("old-rt");
       expect(result).toEqual(tokens);

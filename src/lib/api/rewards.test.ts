@@ -40,7 +40,16 @@ describe("rewards API", () => {
 
   describe("getRewardHistory", () => {
     it("fetches claim history", async () => {
-      const history = [{ id: "1", txHash: "abc", amount: "10", tokenCode: "LEARN", claimedAt: "2026-01-01", status: "confirmed" }];
+      const history = [
+        {
+          id: "1",
+          txHash: "abc",
+          amount: "10",
+          tokenCode: "LEARN",
+          claimedAt: "2026-01-01",
+          status: "confirmed",
+        },
+      ];
       mockGet.mockResolvedValue({ data: history, success: true });
       const result = await getRewardHistory("jwt");
       expect(result).toEqual(history);
@@ -55,11 +64,22 @@ describe("rewards API", () => {
 
   describe("claimReward", () => {
     it("claims a reward and returns claim record", async () => {
-      const claim = { id: "1", txHash: "abc", amount: "10", tokenCode: "LEARN", claimedAt: "2026-01-01", status: "pending" };
+      const claim = {
+        id: "1",
+        txHash: "abc",
+        amount: "10",
+        tokenCode: "LEARN",
+        claimedAt: "2026-01-01",
+        status: "pending",
+      };
       mockPost.mockResolvedValue({ data: claim, success: true });
       const result = await claimReward("claimable-1", "jwt");
       expect(result).toEqual(claim);
-      expect(mockPost).toHaveBeenCalledWith("/rewards/claim", { claimableId: "claimable-1" }, "jwt");
+      expect(mockPost).toHaveBeenCalledWith(
+        "/rewards/claim",
+        { claimableId: "claimable-1" },
+        "jwt"
+      );
     });
 
     it("throws on invalid claimable", async () => {
@@ -70,7 +90,9 @@ describe("rewards API", () => {
 
   describe("getClaimables", () => {
     it("fetches pending claimable rewards", async () => {
-      const claimables = [{ id: "1", amount: "50", source: "quiz", sourceTitle: "Intro Quiz" }];
+      const claimables = [
+        { id: "1", amount: "50", source: "quiz", sourceTitle: "Intro Quiz" },
+      ];
       mockGet.mockResolvedValue({ data: claimables, success: true });
       const result = await getClaimables("jwt");
       expect(result).toEqual(claimables);

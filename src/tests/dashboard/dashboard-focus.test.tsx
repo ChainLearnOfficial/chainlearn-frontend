@@ -12,17 +12,27 @@ vi.mock("@/lib/hooks/use-require-auth", () => ({
 vi.mock("@/lib/hooks/use-courses", () => ({
   useEnrollments: () => ({ enrollments: [] }),
   useCourses: () => ({ courses: [], loading: false, error: null }),
-  useRecommendedCourses: () => ({ recommended: [], loading: false, error: null }),
+  useRecommendedCourses: () => ({
+    recommended: [],
+    loading: false,
+    error: null,
+  }),
 }));
 vi.mock("@/lib/hooks/use-rewards", () => ({
-  useRewards: () => ({ balances: [], history: [], loading: false, error: null }),
+  useRewards: () => ({
+    balances: [],
+    history: [],
+    loading: false,
+    error: null,
+  }),
 }));
 vi.mock("@/lib/hooks/use-credentials", () => ({
   useCredentials: () => ({ credentials: [], loading: false, error: null }),
 }));
 vi.mock("@/store/course-store", () => ({
-  useCourseStore: (selector: (s: { progress: Record<string, unknown> }) => unknown) =>
-    selector({ progress: {} }),
+  useCourseStore: (
+    selector: (s: { progress: Record<string, unknown> }) => unknown
+  ) => selector({ progress: {} }),
 }));
 
 describe("DashboardPage tab panels (WCAG 2.4.7)", () => {

@@ -23,7 +23,10 @@ describe("useQuiz", () => {
     vi.mocked(getQuiz)
       .mockRejectedValueOnce(new Error("Course A failed"))
       .mockImplementationOnce(
-        () => new Promise((resolve) => { resolveSecondFetch = resolve; }) as never
+        () =>
+          new Promise((resolve) => {
+            resolveSecondFetch = resolve;
+          }) as never
       );
 
     const { result, rerender } = renderHook(

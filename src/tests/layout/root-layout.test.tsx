@@ -11,18 +11,32 @@ vi.mock("next/font/google", () => ({
   Inter: () => ({ variable: "font-inter" }),
   JetBrains_Mono: () => ({ variable: "font-mono" }),
 }));
-vi.mock("@/components/wallet/wallet-provider", () => ({ WalletProvider: Passthrough }));
-vi.mock("@/components/layout/header", () => ({ Header: () => <header>Header</header> }));
-vi.mock("@/components/layout/footer", () => ({ Footer: () => <footer>Footer</footer> }));
-vi.mock("@/components/shared/error-boundary", () => ({ ErrorBoundary: Passthrough }));
-vi.mock("@/components/shared/toast-provider", () => ({ ToastProvider: Passthrough }));
-vi.mock("@/components/auth/auth-provider", () => ({ AuthProvider: Passthrough }));
+vi.mock("@/components/wallet/wallet-provider", () => ({
+  WalletProvider: Passthrough,
+}));
+vi.mock("@/components/layout/header", () => ({
+  Header: () => <header>Header</header>,
+}));
+vi.mock("@/components/layout/footer", () => ({
+  Footer: () => <footer>Footer</footer>,
+}));
+vi.mock("@/components/shared/error-boundary", () => ({
+  ErrorBoundary: Passthrough,
+}));
+vi.mock("@/components/shared/toast-provider", () => ({
+  ToastProvider: Passthrough,
+}));
+vi.mock("@/components/auth/auth-provider", () => ({
+  AuthProvider: Passthrough,
+}));
 vi.mock("@/components/ui/tooltip", () => ({ TooltipProvider: Passthrough }));
 vi.mock("@/components/theme/theme-provider", () => ({
   ThemeProvider: Passthrough,
   themeInitScript: "",
 }));
-vi.mock("@/components/shared/page-transition", () => ({ PageTransition: Passthrough }));
+vi.mock("@/components/shared/page-transition", () => ({
+  PageTransition: Passthrough,
+}));
 
 function renderLayout() {
   const html = renderToStaticMarkup(
@@ -34,7 +48,7 @@ function renderLayout() {
 }
 
 describe("RootLayout landmarks", () => {
-  it("wraps page content in a single <main id=\"main-content\"> landmark", () => {
+  it('wraps page content in a single <main id="main-content"> landmark', () => {
     const doc = renderLayout();
     const mains = doc.querySelectorAll("main");
     expect(mains).toHaveLength(1);
@@ -50,6 +64,8 @@ describe("RootLayout landmarks", () => {
       (a) => a.textContent === "Skip to content"
     );
     expect(skip?.getAttribute("href")).toBe("#main-content");
-    expect(doc.querySelector(skip!.getAttribute("href")!)?.tagName).toBe("MAIN");
+    expect(doc.querySelector(skip!.getAttribute("href")!)?.tagName).toBe(
+      "MAIN"
+    );
   });
 });

@@ -37,33 +37,29 @@ export function useNotifications() {
       setNotifications(items);
     } catch (e) {
       if (isAbortError(e)) return;
-      
+
       setError(e instanceof Error ? e.message : "Failed to load notifications");
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
   }, []);
 
-  const markAsRead = useCallback(
-    async (id: string) => {
-      const token = jwtRef.current;
-      if (!token) return;
-      // Optimistically mark local state before the server round-trips.
+  const markAsRead = useCallback(async (id: string) => {
+    const token = jwtRef.current;
+    if (!token) return;
+    // Optimistically mark local state before the server round-trips.
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+    );
+    try {
+      await markNotificationAsRead(id, token);
+    } catch (e) {
+      // Revert so the unread state stays accurate if the request fails.
       setNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+        prev.map((n) => (n.id === id ? { ...n, read: false } : n))
       );
-      try {
-        await markNotificationAsRead(id, token);
-      } catch (e) {
-        
-        // Revert so the unread state stays accurate if the request fails.
-        setNotifications((prev) =>
-          prev.map((n) => (n.id === id ? { ...n, read: false } : n))
-        );
-      }
-    },
-    []
-  );
+    }
+  }, []);
 
   const markAllAsRead = useCallback(async () => {
     const token = jwtRef.current;
@@ -72,7 +68,6 @@ export function useNotifications() {
     try {
       await markAllNotificationsAsRead(token);
     } catch (e) {
-      
       refetch();
     }
   }, [refetch]);

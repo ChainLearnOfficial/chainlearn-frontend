@@ -7,7 +7,11 @@ import { cn } from "@/lib/utils/cn";
 import { isNavLinkActive, navLinks } from "./nav-links";
 import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 
 export function Sidebar() {
@@ -31,7 +35,10 @@ export function Sidebar() {
         trapping, Escape-to-close, inert/aria-hidden background content and
         focus restoration to the trigger button for free.
       */}
-      <DialogPrimitive.Root open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
+      <DialogPrimitive.Root
+        open={mobileDrawerOpen}
+        onOpenChange={setMobileDrawerOpen}
+      >
         <div className="lg:hidden fixed bottom-4 right-4 z-40">
           <DialogPrimitive.Trigger asChild>
             <button
@@ -70,7 +77,10 @@ export function Sidebar() {
                 </button>
               </DialogPrimitive.Close>
             </div>
-            <nav aria-label="Mobile course navigation" className="mt-4 space-y-1">
+            <nav
+              aria-label="Mobile course navigation"
+              className="mt-4 space-y-1"
+            >
               {navLinks.map((link) => {
                 const isActive = isNavLinkActive(pathname, link.href);
                 return (
@@ -110,10 +120,17 @@ export function Sidebar() {
           className="absolute -right-3 top-6 flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-sm hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 z-10"
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          {isCollapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+          {isCollapsed ? (
+            <ChevronRight className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronLeft className="h-3.5 w-3.5" />
+          )}
         </button>
 
-        <nav aria-label="Course navigation" className="flex-1 px-3 py-4 space-y-1">
+        <nav
+          aria-label="Course navigation"
+          className="flex-1 px-3 py-4 space-y-1"
+        >
           {navLinks.map((link) => {
             const isActive = isNavLinkActive(pathname, link.href);
             const content = (

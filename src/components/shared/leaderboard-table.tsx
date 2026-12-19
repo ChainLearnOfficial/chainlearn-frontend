@@ -82,10 +82,7 @@ export const LeaderboardTable = memo(function LeaderboardTable({
 }: LeaderboardTableProps) {
   return (
     <Table
-      className={cn(
-        compact && "[&_td]:p-3 [&_th]:px-3 [&_th]:py-2",
-        className
-      )}
+      className={cn(compact && "[&_td]:p-3 [&_th]:px-3 [&_th]:py-2", className)}
       aria-label="Leaderboard"
     >
       <TableHeader>
@@ -128,10 +125,7 @@ export const LeaderboardTable = memo(function LeaderboardTable({
                     {entry.name}
                   </span>
                   {isCurrent && (
-                    <Badge
-                      variant="default"
-                      className="hidden sm:inline-flex"
-                    >
+                    <Badge variant="default" className="hidden sm:inline-flex">
                       You
                     </Badge>
                   )}

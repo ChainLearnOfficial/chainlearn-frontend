@@ -13,7 +13,9 @@ describe("ClaimButton", () => {
 
   it("renders claim button with amount", () => {
     render(<ClaimButton {...defaultProps} />);
-    expect(screen.getByRole("button", { name: /Claim 50 LEARN/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Claim 50 LEARN/i })
+    ).toBeInTheDocument();
   });
 
   it("shows loading state while claiming", async () => {

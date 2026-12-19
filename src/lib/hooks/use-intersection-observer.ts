@@ -37,11 +37,19 @@ export function useIntersectionObserver(
 
   // Keyed on the serialized value so callers passing a new array literal each render don't rebuild the observer.
   const thresholdKey = JSON.stringify(threshold);
-  const stableThreshold = useMemo<number | number[]>(() => JSON.parse(thresholdKey), [thresholdKey]);
+  const stableThreshold = useMemo<number | number[]>(
+    () => JSON.parse(thresholdKey),
+    [thresholdKey]
+  );
 
   useEffect(() => {
     const node = elementRef?.current;
-    if (!node || frozen || typeof window === "undefined" || !("IntersectionObserver" in window)) {
+    if (
+      !node ||
+      frozen ||
+      typeof window === "undefined" ||
+      !("IntersectionObserver" in window)
+    ) {
       return;
     }
 

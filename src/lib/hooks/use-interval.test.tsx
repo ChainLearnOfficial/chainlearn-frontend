@@ -67,7 +67,10 @@ describe("useInterval", () => {
   it("skips ticks while an async callback is still pending", async () => {
     let resolve!: () => void;
     const cb = vi.fn(
-      () => new Promise<void>((r) => { resolve = r; })
+      () =>
+        new Promise<void>((r) => {
+          resolve = r;
+        })
     );
     renderHook(() => useInterval(cb, 1000));
 
