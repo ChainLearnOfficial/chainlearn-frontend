@@ -1,0 +1,18 @@
+# Netlify deployment for chainlearn.netlify.app.
+#
+# Set the NEXT_PUBLIC_* variables listed in .env.example in the Netlify UI
+# (Site configuration > Environment variables). Next.js inlines them at build
+# time, so redeploy after changing one. They are public; never put secrets here.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Matches the Node version used in CI.
+  NODE_VERSION = "20"
+
+# Handles routing, server rendering, API routes and middleware. No manual
+# redirects are needed, and an SPA catch-all would break those.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
