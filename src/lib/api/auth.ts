@@ -1,4 +1,5 @@
 import { apiClient, requireApiData } from "./client";
+import { encodePathParam } from "./path";
 import type { AuthTokens, UserProfile, UserSession } from "@/types/api";
 import { useAuthStore } from "@/store/auth-store";
 import { getTokenExpiry, isTokenExpired } from "@/lib/utils/jwt";
