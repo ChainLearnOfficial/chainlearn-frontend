@@ -7,10 +7,6 @@ export function truncateAddress(address: string, chars = 4): string {
   return `${address.slice(0, chars)}...${address.slice(-chars)}`;
 }
 
-export function formatAddress(address: string, chars = 4): string {
-  return truncateAddress(address, chars);
-}
-
 /**
  * Format a token balance string with the given number of decimal places.
  */
@@ -167,13 +163,6 @@ export function formatCompactNumber(
   }).format(num);
 }
 
-export function formatLargeNumber(
-  num: number,
-  options?: { locale?: string; maximumFractionDigits?: number }
-): string {
-  return formatCompactNumber(num, options);
-}
-
 /**
  * Format a ratio (0-1) as a percentage, e.g. 0.256 -> "25.6%". Pass
  * `{ isPercentValue: true }` when the input is already in percent units.
@@ -188,18 +177,6 @@ export function formatPercent(
     style: "percent",
     maximumFractionDigits: options?.maximumFractionDigits ?? 1,
   }).format(ratio);
-}
-
-export function formatPercentage(
-  value: number,
-  options?: {
-    locale?: string;
-    maximumFractionDigits?: number;
-    isPercentValue?: boolean;
-  }
-): string {
-  if (!Number.isFinite(value)) return "";
-  return formatPercent(value, options);
 }
 
 /**
