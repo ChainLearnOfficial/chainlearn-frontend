@@ -12,10 +12,18 @@ const entries: LeaderboardEntry[] = [
 describe("LeaderboardTable", () => {
   it("renders a table with rank, name and score columns", () => {
     render(<LeaderboardTable entries={entries} />);
-    expect(screen.getByRole("table", { name: /leaderboard/i })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: /rank/i })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: /name/i })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: /score/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("table", { name: /leaderboard/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: /rank/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: /name/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: /score/i })
+    ).toBeInTheDocument();
   });
 
   it("renders each entry with its rank and score", () => {

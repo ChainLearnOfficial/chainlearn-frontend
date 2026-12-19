@@ -7,8 +7,9 @@ import { cn } from "@/lib/utils/cn";
 export type ProgressVariant = "linear" | "circular";
 export type ProgressSize = "sm" | "md" | "lg";
 
-export interface ProgressProps
-  extends React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root> {
+export interface ProgressProps extends React.ComponentPropsWithoutRef<
+  typeof ProgressPrimitive.Root
+> {
   variant?: ProgressVariant;
   size?: ProgressSize;
   /** Tailwind color class for the fill, e.g. "bg-primary-500" or "stroke-primary-500" for circular */
@@ -23,7 +24,10 @@ const linearHeights: Record<ProgressSize, string> = {
   lg: "h-3",
 };
 
-const circularSizes: Record<ProgressSize, { box: string; stroke: number; r: number }> = {
+const circularSizes: Record<
+  ProgressSize,
+  { box: string; stroke: number; r: number }
+> = {
   sm: { box: "h-8 w-8", stroke: 3, r: 14 },
   md: { box: "h-12 w-12", stroke: 4, r: 20 },
   lg: { box: "h-16 w-16", stroke: 5, r: 28 },
@@ -126,9 +130,7 @@ const Progress = React.forwardRef<
           )}
           style={{ transform: `translateX(-${100 - percent}%)` }}
         />
-        {showValue && (
-          <span className="sr-only">{Math.round(percent)}%</span>
-        )}
+        {showValue && <span className="sr-only">{Math.round(percent)}%</span>}
       </ProgressPrimitive.Root>
     );
   }

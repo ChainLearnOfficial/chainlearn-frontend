@@ -1,6 +1,9 @@
 import { beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
-import { WalletProvider, useWalletContext } from "@/components/wallet/wallet-provider";
+import {
+  WalletProvider,
+  useWalletContext,
+} from "@/components/wallet/wallet-provider";
 
 const mocks = vi.hoisted(() => ({
   getWalletAddress: vi.fn(),

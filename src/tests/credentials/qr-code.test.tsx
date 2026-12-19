@@ -62,13 +62,19 @@ describe("QrCode", () => {
     expect(svg.tagName.toLowerCase()).toBe("svg");
     expect(svg).toHaveAttribute("width", "160");
     const modules = Number(svg.getAttribute("data-qr-modules"));
-    expect(svg.getAttribute("viewBox")).toBe(`0 0 ${modules + 8} ${modules + 8}`);
+    expect(svg.getAttribute("viewBox")).toBe(
+      `0 0 ${modules + 8} ${modules + 8}`
+    );
     // Top-left finder pattern starts after the 4-module quiet zone.
-    expect(svg.querySelector("path")?.getAttribute("d")).toMatch(/^M4 4h1v1h-1z/);
+    expect(svg.querySelector("path")?.getAttribute("d")).toMatch(
+      /^M4 4h1v1h-1z/
+    );
   });
 
   it("renders a placeholder when the value cannot be encoded", () => {
     render(<QrCode value="" />);
-    expect(screen.getByRole("img", { name: "QR code unavailable" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "QR code unavailable" })
+    ).toBeInTheDocument();
   });
 });

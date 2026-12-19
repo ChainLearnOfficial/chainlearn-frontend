@@ -219,7 +219,9 @@ class ApiClient {
    * Runs onResponse interceptors (pre-processing) then handleResponse,
    * then onSuccess interceptors (post-processing).
    */
-  private async processResponse<T>(response: Response): Promise<ApiResponse<T | null>> {
+  private async processResponse<T>(
+    response: Response
+  ): Promise<ApiResponse<T | null>> {
     let currentResponse = response;
     for (const interceptor of this.responseInterceptors) {
       if (interceptor.onResponse) {
@@ -265,7 +267,9 @@ class ApiClient {
     return headers;
   }
 
-  private async handleResponse<T>(response: Response): Promise<ApiResponse<T | null>> {
+  private async handleResponse<T>(
+    response: Response
+  ): Promise<ApiResponse<T | null>> {
     if (!response.ok) {
       if (response.status === 401) {
         useAuthStore.getState().disconnect();
@@ -289,7 +293,8 @@ class ApiClient {
     try {
       return JSON.parse(text) as ApiResponse<T | null>;
     } catch (error) {
-      const detail = error instanceof Error ? error.message : "Unknown parsing error";
+      const detail =
+        error instanceof Error ? error.message : "Unknown parsing error";
       throw new ApiError(
         response.status,
         `Invalid JSON in successful API response: ${detail}`
@@ -305,12 +310,12 @@ class ApiClient {
   }
 
   /**
-    * fetchWithRetry with AbortController support (#315).
-    * - Creates internal AbortController for timeout
-    * - Links external signal to abort internal controller
-    * - External abort throws AbortError immediately, no retry
-    * - Timeout abort throws AbortError
-    */
+   * fetchWithRetry with AbortController support (#315).
+   * - Creates internal AbortController for timeout
+   * - Links external signal to abort internal controller
+   * - External abort throws AbortError immediately, no retry
+   * - Timeout abort throws AbortError
+   */
   private async fetchWithRetry(
     url: string,
     init: RequestInit,
@@ -478,7 +483,15 @@ class ApiClient {
     // A `bypassCache` read is deliberately never shared: the caller wants its
     // own fresh round-trip and owns cancellation directly.
     if (options?.bypassCache) {
-      return this.executeGet<T>(url, key, jwt, true, signal, options?.timeout, options?.ttl);
+      return this.executeGet<T>(
+        url,
+        key,
+        jwt,
+        true,
+        signal,
+        options?.timeout,
+        options?.ttl
+      );
     }
 
     let entry = inFlightGets.get(key);
@@ -495,7 +508,7 @@ class ApiClient {
           false,
           controller.signal,
           options?.timeout,
-          options?.ttl,
+          options?.ttl
         ),
       };
       const settle = () => {
@@ -533,7 +546,7 @@ class ApiClient {
     bypassCache: boolean,
     signal?: AbortSignal,
     timeout?: number,
-    ttl?: number,
+    ttl?: number
   ): Promise<ApiResponse<T | null>> {
     try {
       const response = await this.fetchWithRetry(
@@ -693,7 +706,9 @@ export function createAnalyticsInterceptor(
 ): ResponseInterceptor {
   return {
     onSuccess: (data) => {
-      trackEvent("api_response_success", { success: (data as { success?: boolean })?.success });
+      trackEvent("api_response_success", {
+        success: (data as { success?: boolean })?.success,
+      });
       return data;
     },
     onError: (error) => {

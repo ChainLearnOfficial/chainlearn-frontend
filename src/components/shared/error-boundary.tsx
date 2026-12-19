@@ -32,15 +32,12 @@ const createDefaultErrorReporter = (): ErrorReportService => {
 
       // Log to console in development
       if (context.isDevelopment) {
-        
       }
 
       // Send to external service (placeholder)
       try {
         // await fetch('/api/errors', { method: 'POST', body: JSON.stringify(payload) });
-      } catch (err) {
-        
-      }
+      } catch (err) {}
     },
   };
 };
@@ -113,9 +110,7 @@ class ErrorBoundaryInner extends React.Component<
         isDevelopment: this.isDevelopment,
         url: typeof window !== "undefined" ? window.location.href : "",
       });
-    } catch (err) {
-      
-    }
+    } catch (err) {}
   };
 
   private getExponentialBackoffDelay = (retryCount: number): number => {
@@ -142,7 +137,6 @@ class ErrorBoundaryInner extends React.Component<
         isRetrying: false,
       });
     } catch (err) {
-      
       this.setState({ isRetrying: false });
     }
   };
@@ -198,7 +192,7 @@ class ErrorBoundaryInner extends React.Component<
       if (this.props.fallback) {
         if (typeof this.props.fallback === "function") {
           return (this.props.fallback as (error: Error) => React.ReactNode)(
-            error!,
+            error!
           );
         }
         return this.props.fallback;
@@ -206,7 +200,10 @@ class ErrorBoundaryInner extends React.Component<
 
       // Default error UI
       return (
-        <div className="flex flex-col items-center justify-center py-16 px-4 text-center" role="alert">
+        <div
+          className="flex flex-col items-center justify-center py-16 px-4 text-center"
+          role="alert"
+        >
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100 mb-4">
             <AlertTriangle className="h-8 w-8 text-red-500" />
           </div>
@@ -280,7 +277,6 @@ function ApiErrorDisplay() {
       clearError();
       setRetryCount(0);
     } catch (err) {
-      
       setRetryCount((prev) => prev + 1);
     } finally {
       setIsRetrying(false);

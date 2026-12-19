@@ -2,7 +2,12 @@
 
 import { cn } from "@/lib/utils/cn";
 import { Award, Shield, CheckCircle } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface CredentialBadgeProps {
   courseTitle: string;
@@ -35,9 +40,7 @@ export function CredentialBadge({
         className
       )}
     >
-      <Award
-        className={cn("text-stellar-purple", sizes[size].icon)}
-      />
+      <Award className={cn("text-stellar-purple", sizes[size].icon)} />
       <p
         className={cn(
           "mt-1 font-medium text-gray-900 text-center px-2 line-clamp-2",

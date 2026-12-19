@@ -7,12 +7,19 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock("@/lib/hooks/use-token-refresh", () => ({ useTokenRefresh: vi.fn() }));
-vi.mock("@/lib/hooks/use-wallet-watcher", () => ({ useWalletWatcher: vi.fn() }));
-vi.mock("@/components/layout/sidebar", () => ({ Sidebar: () => <nav>Sidebar</nav> }));
-vi.mock("@/components/layout/mobile-nav", () => ({ MobileNav: () => <nav>MobileNav</nav> }));
+vi.mock("@/lib/hooks/use-wallet-watcher", () => ({
+  useWalletWatcher: vi.fn(),
+}));
+vi.mock("@/components/layout/sidebar", () => ({
+  Sidebar: () => <nav>Sidebar</nav>,
+}));
+vi.mock("@/components/layout/mobile-nav", () => ({
+  MobileNav: () => <nav>MobileNav</nav>,
+}));
 vi.mock("@/store/auth-store", () => ({
-  useAuthStore: (selector: (s: { isAuthenticated: boolean; hasHydrated: boolean }) => unknown) =>
-    selector({ isAuthenticated: true, hasHydrated: true }),
+  useAuthStore: (
+    selector: (s: { isAuthenticated: boolean; hasHydrated: boolean }) => unknown
+  ) => selector({ isAuthenticated: true, hasHydrated: true }),
 }));
 
 describe("AuthProvider landmarks", () => {

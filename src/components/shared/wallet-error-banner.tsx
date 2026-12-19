@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, X, ExternalLink } from "lucide-react";
 import type { WalletError } from "@/lib/hooks/use-auth";
-import { getSelectedWalletId, type WalletProviderId } from "@/lib/stellar/wallet";
+import {
+  getSelectedWalletId,
+  type WalletProviderId,
+} from "@/lib/stellar/wallet";
 
 interface WalletErrorBannerProps {
   error: WalletError;
@@ -26,9 +29,7 @@ function resolveInstallLinks(
   walletId: string | null
 ): Array<{ name: string; url: string }> {
   if (walletId && walletId in WALLET_INSTALL_LINKS) {
-    return [
-      WALLET_INSTALL_LINKS[walletId as WalletProviderId],
-    ];
+    return [WALLET_INSTALL_LINKS[walletId as WalletProviderId]];
   }
   return ALL_WALLETS;
 }

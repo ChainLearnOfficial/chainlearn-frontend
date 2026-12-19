@@ -19,7 +19,7 @@ export interface ApiErrorResponse {
   details?: unknown;
 }
 
-export interface RequestConfig extends Omit<RequestInit, 'body'> {
+export interface RequestConfig extends Omit<RequestInit, "body"> {
   body?: unknown;
   timeout?: number;
   params?: Record<string, string | number | boolean | undefined>;
@@ -28,7 +28,9 @@ export interface RequestConfig extends Omit<RequestInit, 'body'> {
 
 export interface ResponseInterceptor {
   onResponse?: (response: Response) => Response | Promise<Response>;
-  onSuccess?: <T>(data: ApiResponse<T>) => ApiResponse<T> | Promise<ApiResponse<T>>;
+  onSuccess?: <T>(
+    data: ApiResponse<T>
+  ) => ApiResponse<T> | Promise<ApiResponse<T>>;
   onError?: (error: unknown) => void | Promise<void>;
 }
 

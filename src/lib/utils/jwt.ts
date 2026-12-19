@@ -66,9 +66,15 @@ export function decodeJwt(token: string | null | undefined): JwtPayload | null {
  * Expiry of a token in milliseconds since the epoch, or null when the token is
  * malformed or carries no `exp` claim.
  */
-export function getTokenExpiry(token: string | null | undefined): number | null {
+export function getTokenExpiry(
+  token: string | null | undefined
+): number | null {
   const payload = decodeJwt(token);
-  if (!payload || typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) {
+  if (
+    !payload ||
+    typeof payload.exp !== "number" ||
+    !Number.isFinite(payload.exp)
+  ) {
     return null;
   }
   return payload.exp * 1000;

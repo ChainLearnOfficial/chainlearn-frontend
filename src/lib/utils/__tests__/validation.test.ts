@@ -16,8 +16,10 @@ import {
 } from "../validation";
 
 // Valid fixtures (checksum-verified via stellar-sdk Keypair.random)
-const VALID_ADDRESS = "GBO3B63GKPFO2G5RVHJOZJGQVXEXZKRKMNKEH4IDCGTL2OZFJJ3MB5EM";
-const VALID_CONTRACT = "CBO3B63GKPFO2G5RVHJOZJGQVXEXZKRKMNKEH4IDCGTL2OZFJJ3MAZBV";
+const VALID_ADDRESS =
+  "GBO3B63GKPFO2G5RVHJOZJGQVXEXZKRKMNKEH4IDCGTL2OZFJJ3MB5EM";
+const VALID_CONTRACT =
+  "CBO3B63GKPFO2G5RVHJOZJGQVXEXZKRKMNKEH4IDCGTL2OZFJJ3MAZBV";
 // Same length/prefix but broken checksum (last char swapped)
 const BAD_CHECKSUM_ADDRESS =
   "GBO3B63GKPFO2G5RVHJOZJGQVXEXZKRKMNKEH4IDCGTL2OZFJJ3MB5EN";
@@ -102,7 +104,10 @@ describe("required", () => {
   });
 
   it("rejects null/undefined/blank", () => {
-    expect(required(null)).toEqual({ valid: false, error: "Field is required" });
+    expect(required(null)).toEqual({
+      valid: false,
+      error: "Field is required",
+    });
     expect(required(undefined)).toEqual({
       valid: false,
       error: "Field is required",
@@ -231,8 +236,7 @@ describe("profileUpdateSchema", () => {
         .success
     ).toBe(false);
     expect(
-      profileUpdateSchema.safeParse({ ...validProfile, background: "" })
-        .success
+      profileUpdateSchema.safeParse({ ...validProfile, background: "" }).success
     ).toBe(false);
     expect(
       profileUpdateSchema.safeParse({ ...validProfile, learningGoals: [] })
@@ -306,8 +310,7 @@ describe("quizSubmitSchema", () => {
   it("accepts a valid submission with optional time", () => {
     expect(quizSubmitSchema.safeParse(validQuiz).success).toBe(true);
     expect(
-      quizSubmitSchema.safeParse({ ...validQuiz, timeTakenSeconds: 42 })
-        .success
+      quizSubmitSchema.safeParse({ ...validQuiz, timeTakenSeconds: 42 }).success
     ).toBe(true);
   });
 
@@ -315,9 +318,9 @@ describe("quizSubmitSchema", () => {
     expect(
       quizSubmitSchema.safeParse({ ...validQuiz, quizId: "" }).success
     ).toBe(false);
-    expect(quizSubmitSchema.safeParse({ ...validQuiz, answers: [] }).success).toBe(
-      false
-    );
+    expect(
+      quizSubmitSchema.safeParse({ ...validQuiz, answers: [] }).success
+    ).toBe(false);
     expect(
       quizSubmitSchema.safeParse({
         ...validQuiz,
@@ -325,8 +328,7 @@ describe("quizSubmitSchema", () => {
       }).success
     ).toBe(false);
     expect(
-      quizSubmitSchema.safeParse({ ...validQuiz, timeTakenSeconds: -5 })
-        .success
+      quizSubmitSchema.safeParse({ ...validQuiz, timeTakenSeconds: -5 }).success
     ).toBe(false);
   });
 });

@@ -88,7 +88,9 @@ describe("wallet network helpers (#535)", () => {
   it("returns the correct Horizon URLs", async () => {
     const { getHorizonUrl } = await import("@/lib/stellar/wallet");
     expect(getHorizonUrl("public")).toBe("https://horizon.stellar.org");
-    expect(getHorizonUrl("testnet")).toBe("https://horizon-testnet.stellar.org");
+    expect(getHorizonUrl("testnet")).toBe(
+      "https://horizon-testnet.stellar.org"
+    );
   });
 
   it("normalizes Freighter network names to NetworkType", async () => {
@@ -120,7 +122,11 @@ describe("wallet network helpers (#535)", () => {
     mocks.signMessage.mockResolvedValue({ signedMessage: "" });
 
     await expect(
-      signChallenge("challenge-blob", "Test SDF Network ; September 2015", "freighter")
+      signChallenge(
+        "challenge-blob",
+        "Test SDF Network ; September 2015",
+        "freighter"
+      )
     ).rejects.toThrow(/empty signature/i);
   });
 
@@ -131,7 +137,11 @@ describe("wallet network helpers (#535)", () => {
     );
 
     await expect(
-      signChallenge("challenge-blob", "Test SDF Network ; September 2015", "lobstr")
+      signChallenge(
+        "challenge-blob",
+        "Test SDF Network ; September 2015",
+        "lobstr"
+      )
     ).rejects.toThrow(/message signing/i);
   });
 });
@@ -139,10 +149,15 @@ describe("wallet network helpers (#535)", () => {
 describe("toScVal conversion via buildContractInvokeTx (#535)", () => {
   beforeEach(() => {
     vi.resetModules();
-    mocks.getAccount.mockResolvedValue({ accountId: () => "GSOURCE", sequenceNumber: () => "1" });
-    mocks.prepareTransaction.mockImplementation((tx: { toXDR: () => string }) => ({
-      toXDR: () => tx.toXDR(),
-    }));
+    mocks.getAccount.mockResolvedValue({
+      accountId: () => "GSOURCE",
+      sequenceNumber: () => "1",
+    });
+    mocks.prepareTransaction.mockImplementation(
+      (tx: { toXDR: () => string }) => ({
+        toXDR: () => tx.toXDR(),
+      })
+    );
     Object.defineProperty(window, "localStorage", {
       configurable: true,
       value: {
@@ -155,7 +170,8 @@ describe("toScVal conversion via buildContractInvokeTx (#535)", () => {
   });
 
   it("converts string, integer, bigint, and boolean args without throwing", async () => {
-    const { buildContractInvokeTx } = await import("@/lib/stellar/transactions");
+    const { buildContractInvokeTx } =
+      await import("@/lib/stellar/transactions");
 
     const xdr = await buildContractInvokeTx({
       sourceAddress: "GSOURCE",
@@ -169,7 +185,8 @@ describe("toScVal conversion via buildContractInvokeTx (#535)", () => {
   });
 
   it("rejects non-integer number arguments", async () => {
-    const { buildContractInvokeTx } = await import("@/lib/stellar/transactions");
+    const { buildContractInvokeTx } =
+      await import("@/lib/stellar/transactions");
 
     await expect(
       buildContractInvokeTx({
@@ -183,7 +200,8 @@ describe("toScVal conversion via buildContractInvokeTx (#535)", () => {
   });
 
   it("rejects a blank contract method name", async () => {
-    const { buildContractInvokeTx } = await import("@/lib/stellar/transactions");
+    const { buildContractInvokeTx } =
+      await import("@/lib/stellar/transactions");
 
     await expect(
       buildContractInvokeTx({

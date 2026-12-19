@@ -13,8 +13,8 @@ export default function NotFound() {
         Course Not Found
       </h2>
       <p className="mb-8 max-w-md text-gray-500">
-        The course you are looking for does not exist or has been removed. Browse
-        our available courses to get started.
+        The course you are looking for does not exist or has been removed.
+        Browse our available courses to get started.
       </p>
       <div className="flex items-center gap-4">
         <Link
@@ -24,10 +24,7 @@ export default function NotFound() {
           <ArrowLeft className="h-4 w-4" />
           Browse Courses
         </Link>
-        <Link
-          href="/"
-          className={buttonVariants({ className: "gap-2" })}
-        >
+        <Link href="/" className={buttonVariants({ className: "gap-2" })}>
           <BookOpen className="h-4 w-4" />
           Back to Home
         </Link>

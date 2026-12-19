@@ -45,7 +45,12 @@ describe("useIntersectionObserver", () => {
 
     act(() => {
       observerCallback(
-        [{ isIntersecting: true, target: targetEl } as IntersectionObserverEntry],
+        [
+          {
+            isIntersecting: true,
+            target: targetEl,
+          } as IntersectionObserverEntry,
+        ],
         {} as IntersectionObserver
       );
     });

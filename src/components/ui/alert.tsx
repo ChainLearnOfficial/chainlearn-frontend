@@ -6,8 +6,10 @@ import { cn } from "@/lib/utils/cn";
 
 export type AlertVariant = "default" | "destructive" | "warning" | "success";
 
-export interface AlertProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+export interface AlertProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "title"
+> {
   variant?: AlertVariant;
   title?: React.ReactNode;
   description?: React.ReactNode;
@@ -94,7 +96,12 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
               </h5>
             )}
             {description && (
-              <p className={cn("text-sm [&_p]:leading-relaxed", descriptionStyles[variant])}>
+              <p
+                className={cn(
+                  "text-sm [&_p]:leading-relaxed",
+                  descriptionStyles[variant]
+                )}
+              >
                 {description}
               </p>
             )}

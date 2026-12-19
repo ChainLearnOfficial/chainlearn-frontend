@@ -13,7 +13,7 @@ type ClickOutsideRef = RefObject<HTMLElement | null>;
  */
 export function useClickOutside(
   refs: ClickOutsideRef | ClickOutsideRef[],
-  handler: (event: MouseEvent) => void,
+  handler: (event: MouseEvent) => void
 ) {
   useEffect(() => {
     const clickOutsideRefs = Array.isArray(refs) ? refs : [refs];
@@ -21,7 +21,7 @@ export function useClickOutside(
     const onMouseDown = (event: MouseEvent) => {
       const target = event.target as Node;
       const isOutside = clickOutsideRefs.every(
-        (ref) => !ref.current || !ref.current.contains(target),
+        (ref) => !ref.current || !ref.current.contains(target)
       );
 
       if (isOutside) handler(event);

@@ -37,7 +37,7 @@ export function useSwipe({ onSwipeLeft, onSwipeRight }: SwipeHandlers) {
         onSwipeLeft?.();
       }
     },
-    [onSwipeLeft, onSwipeRight],
+    [onSwipeLeft, onSwipeRight]
   );
 
   return { handleTouchStart, handleTouchEnd };

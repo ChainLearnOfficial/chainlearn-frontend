@@ -215,7 +215,8 @@ describe("Dialog", () => {
     // bracketing the content in focus guards, rather than by setting
     // aria-modal. Assert the mechanism it actually uses.
     const hiddenSiblings = Array.from(document.body.children).filter(
-      (el) => el !== dialog.parentElement && el.getAttribute("aria-hidden") === "true"
+      (el) =>
+        el !== dialog.parentElement && el.getAttribute("aria-hidden") === "true"
     );
     const portalSiblings = Array.from(dialog.parentElement?.children ?? []);
 
@@ -234,7 +235,9 @@ describe("Dialog", () => {
     await user.click(screen.getByRole("button", { name: "Enroll" }));
     await screen.findByRole("dialog");
 
-    expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Close" })
+    ).not.toBeInTheDocument();
     // Escape still dismisses, so the dialog is never a trap.
     await user.keyboard("{Escape}");
     await waitFor(() =>
@@ -289,7 +292,9 @@ describe("Dialog", () => {
     const dialog = await screen.findByRole("dialog");
 
     expect(dialog.className).toContain("data-[state=open]:animate-content-in");
-    expect(dialog.className).toContain("data-[state=closed]:animate-content-out");
+    expect(dialog.className).toContain(
+      "data-[state=closed]:animate-content-out"
+    );
   });
 
   it("merges a caller className onto the content", async () => {
@@ -297,7 +302,9 @@ describe("Dialog", () => {
     render(<Example className="max-w-2xl" />);
     await user.click(screen.getByRole("button", { name: "Enroll" }));
 
-    expect((await screen.findByRole("dialog")).className).toContain("max-w-2xl");
+    expect((await screen.findByRole("dialog")).className).toContain(
+      "max-w-2xl"
+    );
   });
 });
 

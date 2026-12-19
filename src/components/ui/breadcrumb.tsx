@@ -9,9 +9,7 @@ import { cn } from "@/lib/utils/cn";
 const Breadcrumb = React.forwardRef<
   HTMLElement,
   React.ComponentPropsWithoutRef<"nav">
->(({ ...props }, ref) => (
-  <nav ref={ref} aria-label="breadcrumb" {...props} />
-));
+>(({ ...props }, ref) => <nav ref={ref} aria-label="breadcrumb" {...props} />);
 Breadcrumb.displayName = "Breadcrumb";
 
 const BreadcrumbList = React.forwardRef<
@@ -48,10 +46,7 @@ const BreadcrumbLink = React.forwardRef<
   <Link
     ref={ref}
     href={href}
-    className={cn(
-      "transition-colors hover:text-gray-900",
-      className
-    )}
+    className={cn("transition-colors hover:text-gray-900", className)}
     {...props}
   />
 ));

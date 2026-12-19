@@ -24,8 +24,9 @@ vi.mock("@/lib/hooks/use-notifications", () => ({
 }));
 
 vi.mock("@/store/auth-store", () => ({
-  useAuthStore: (selector: (s: { isAuthenticated: boolean; jwt: string }) => unknown) =>
-    selector({ isAuthenticated: true, jwt: "test-jwt" }),
+  useAuthStore: (
+    selector: (s: { isAuthenticated: boolean; jwt: string }) => unknown
+  ) => selector({ isAuthenticated: true, jwt: "test-jwt" }),
 }));
 
 function makeNotification(

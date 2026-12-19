@@ -14,9 +14,7 @@ export function setItem<T>(key: string, value: T, ttlSeconds?: number): void {
   }
   try {
     window.localStorage.setItem(key, JSON.stringify(item));
-  } catch (error) {
-    
-  }
+  } catch (error) {}
 }
 
 /**
@@ -35,7 +33,6 @@ export function getItem<T>(key: string): T | null {
     }
     return item.value;
   } catch (error) {
-    
     return null;
   }
 }
@@ -47,8 +44,7 @@ export function removeItem(key: string): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(key);
-  } catch (error) {
-  }
+  } catch (error) {}
 }
 
 /**
@@ -58,7 +54,5 @@ export function clear(): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.clear();
-  } catch (error) {
-    
-  }
+  } catch (error) {}
 }
