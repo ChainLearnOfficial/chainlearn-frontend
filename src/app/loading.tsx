@@ -1,9 +1,9 @@
-import { Loader2 } from "lucide-react";
+import { DashboardSkeleton } from "@/components/shared/loading-skeleton";
 
 export default function Loading() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center">
-      <Loader2 className="h-8 w-8 animate-spin text-stellar-purple" />
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <DashboardSkeleton />
     </div>
   );
 }
