@@ -202,7 +202,13 @@ export default function DashboardPage() {
               ) : recommended.length === 0 ? (
                 <Card>
                   <CardContent className="py-6 text-center text-sm text-gray-500">
-                    Complete your profile to get personalized recommendations.
+                    <Link
+                      href="/settings"
+                      className="font-medium text-primary-600 underline underline-offset-4 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded-sm"
+                    >
+                      Complete your profile
+                    </Link>{" "}
+                    to get personalized recommendations.
                   </CardContent>
                 </Card>
               ) : (
