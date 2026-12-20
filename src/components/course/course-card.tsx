@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils/cn";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -44,19 +44,6 @@ export const CourseCard = memo(function CourseCard({
   onContinue,
   className,
 }: CourseCardProps) {
-  const router = useRouter();
-
-  const handleNavigate = () => {
-    router.push(`/courses/${course.id}`);
-  };
-
-  const handleCardKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      handleNavigate();
-    }
-  };
-
   const handleEnroll = (e: React.MouseEvent) => {
     e.stopPropagation();
     onEnroll?.(course.id);
@@ -69,16 +56,16 @@ export const CourseCard = memo(function CourseCard({
 
   return (
     <Card
-      role="link"
-      tabIndex={0}
-      aria-label={course.title}
-      onClick={handleNavigate}
-      onKeyDown={handleCardKeyDown}
       className={cn(
-        "group cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1",
+        "group relative cursor-pointer transition-all hover:shadow-lg hover:-translate-y-1 focus-within:ring-2 focus-within:ring-primary-500",
         className
       )}
     >
+      <Link
+        href={`/courses/${course.id}`}
+        aria-label={course.title}
+        className="absolute inset-0 z-10 rounded-xl"
+      />
       {/* Image placeholder with enrolled badge */}
       <div className="h-40 rounded-t-xl bg-gradient-to-br from-stellar-purple/20 to-stellar-blue/20 flex items-center justify-center relative overflow-hidden">
         {course.imageUrl ? (
@@ -102,33 +89,31 @@ export const CourseCard = memo(function CourseCard({
           </div>
         )}
 
-        {/* Action buttons on hover */}
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
+        {/* Action buttons on hover and keyboard focus */}
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-2 bg-black/40 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
           {enrolled ? (
             <Button
               size="sm"
               variant="secondary"
-              className="gap-2"
+              className="gap-2 group-hover:pointer-events-auto group-focus-within:pointer-events-auto"
               onClick={handleContinue}
             >
               <PlayCircle className="h-4 w-4" />
               Continue
             </Button>
           ) : (
-            <Button size="sm" className="gap-2" onClick={handleEnroll}>
+            <Button
+              size="sm"
+              className="gap-2 group-hover:pointer-events-auto group-focus-within:pointer-events-auto"
+              onClick={handleEnroll}
+            >
               <Plus className="h-4 w-4" />
               Enroll
             </Button>
           )}
         </div>
 
-        <div
-          className="absolute top-2 right-2"
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") e.stopPropagation();
-          }}
-        >
+        <div className="absolute top-2 right-2 z-30">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button

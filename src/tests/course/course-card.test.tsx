@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import { CourseCard } from "@/components/course/course-card";
 import type { Course } from "@/types/course";
@@ -56,10 +57,43 @@ describe("CourseCard", () => {
     expect(link).toHaveAttribute("href", "/courses/course-1");
   });
 
+  it.each([false, true])(
+    "shows keyboard actions for enrolled=%s",
+    async (enrolled) => {
+      const user = userEvent.setup();
+      const onAction = vi.fn();
+      render(
+        <CourseCard
+          course={baseCourse}
+          enrolled={enrolled}
+          onEnroll={onAction}
+          onContinue={onAction}
+        />
+      );
+      const button = screen.getByRole("button", {
+        name: enrolled ? "Continue" : "Enroll",
+      });
+      expect(button.parentElement).toHaveClass(
+        "group-focus-within:opacity-100"
+      );
+      await user.tab();
+      expect(
+        screen.getByRole("link", { name: baseCourse.title })
+      ).toHaveFocus();
+      await user.tab();
+      expect(button).toHaveFocus();
+      await user.keyboard("{Enter}");
+      await user.keyboard(" ");
+      expect(onAction).toHaveBeenCalledTimes(2);
+      expect(onAction).toHaveBeenCalledWith(baseCourse.id);
+    }
+  );
+
   it("shows progress bar when enrolled with progress", () => {
     render(<CourseCard course={baseCourse} enrolled progress={60} />);
-    expect(screen.getByText("60%")).toBeInTheDocument();
-    expect(screen.getByText("Progress")).toBeInTheDocument();
+    expect(
+      screen.getByRole("progressbar", { name: "Progress" })
+    ).toHaveAttribute("aria-valuenow", "60");
   });
 
   it("does not show progress bar when not enrolled", () => {

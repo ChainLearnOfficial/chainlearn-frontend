@@ -283,38 +283,45 @@ function ApiErrorDisplay() {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-      <div className="bg-white rounded-lg shadow-lg p-6 max-w-md dark:bg-gray-900 dark:text-gray-100">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100 mb-4 mx-auto dark:bg-red-900/30">
-          <AlertTriangle className="h-8 w-8 text-red-500" />
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 px-4 sm:bottom-6 sm:left-auto sm:right-6 sm:w-96 sm:px-0">
+      <div className="pointer-events-auto rounded-lg border border-red-200 bg-white p-4 shadow-lg dark:border-red-900 dark:bg-gray-900">
+        <div role="alert" className="flex items-start gap-3">
+          <AlertTriangle
+            aria-hidden="true"
+            className="mt-0.5 h-5 w-5 shrink-0 text-red-500"
+          />
+          <div className="min-w-0">
+            <h2 className="font-semibold text-gray-900 dark:text-white">
+              {error.status === 401 ? "Authentication Error" : "Request Failed"}
+            </h2>
+            <p className="max-h-24 overflow-y-auto break-words text-sm text-gray-600 dark:text-gray-400">
+              {error.message || "An unexpected error occurred."}
+            </p>
+            {retryCount > 0 && (
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Retry attempt {retryCount}
+              </p>
+            )}
+          </div>
         </div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-2 text-center dark:text-white">
-          {error.status === 401 ? "Authentication Error" : "Request Failed"}
-        </h2>
-        <p className="text-sm text-gray-600 mb-6 text-center dark:text-gray-400">
-          {error.message || "An unexpected error occurred."}
-        </p>
-        {retryCount > 0 && (
-          <p className="text-xs text-gray-500 text-center mb-4 dark:text-gray-500">
-            Retry attempt {retryCount}
-          </p>
-        )}
-        <div className="flex gap-3">
+        <div className="mt-3 flex flex-wrap justify-end gap-2">
           <Button
             variant="outline"
+            size="sm"
             onClick={clearError}
-            className="flex-1"
             disabled={isRetrying}
           >
             Dismiss
           </Button>
           {isTransient && retry && (
             <Button
+              size="sm"
               onClick={handleRetry}
               disabled={isRetrying}
-              className="flex-1 gap-2"
+              className="gap-2"
             >
               <RefreshCw
+                aria-hidden="true"
                 className={`h-4 w-4 ${isRetrying ? "animate-spin" : ""}`}
               />
               {isRetrying ? "Retrying..." : "Retry"}
