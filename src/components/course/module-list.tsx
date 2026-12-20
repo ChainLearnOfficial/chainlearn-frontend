@@ -14,6 +14,7 @@ import {
 import type { Module } from "@/types/course";
 import { formatDuration } from "@/lib/utils/format";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface ModuleListProps {
   courseId: string;
@@ -30,6 +31,20 @@ export function ModuleList({
   currentModuleId,
   className,
 }: ModuleListProps) {
+  if (modules.length === 0) {
+    return (
+      <div className={cn("space-y-1", className)}>
+        <h3 className="font-semibold text-gray-900 mb-3 dark:text-gray-100">
+          Course Modules (0)
+        </h3>
+        <EmptyState
+          title="No modules yet"
+          description="This course does not have any modules available."
+        />
+      </div>
+    );
+  }
+
   const sorted = [...modules].sort((a, b) => a.order - b.order);
   const completedIds = new Set([
     ...completedModuleIds,

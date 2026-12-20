@@ -19,6 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { formatNumber } from "@/lib/utils/format";
 import { Trophy } from "lucide-react";
+import { EmptyState } from "@/components/shared/empty-state";
 
 export interface LeaderboardEntry {
   id: string;
@@ -80,6 +81,17 @@ export const LeaderboardTable = memo(function LeaderboardTable({
   compact = false,
   className,
 }: LeaderboardTableProps) {
+  if (entries.length === 0) {
+    return (
+      <EmptyState
+        icon={Trophy}
+        title="No rankings yet"
+        description="Scores will appear here once learners earn points."
+        className={cn(compact && "[&>div]:py-6", className)}
+      />
+    );
+  }
+
   return (
     <Table
       className={cn(compact && "[&_td]:p-3 [&_th]:px-3 [&_th]:py-2", className)}
