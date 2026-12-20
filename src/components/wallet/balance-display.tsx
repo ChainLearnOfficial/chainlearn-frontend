@@ -159,6 +159,7 @@ export function BalanceDisplay({
             onClick={handleCopyContract}
             className="flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
             title="Copy contract address"
+            aria-label="Copy contract address"
             disabled={!contractAddress}
           >
             {copied ? (
@@ -177,6 +178,7 @@ export function BalanceDisplay({
             onClick={handleRefresh}
             className="flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
             title="Refresh balance"
+            aria-label="Refresh balance"
           >
             <RefreshCw className="h-3 w-3" /> Refresh
           </button>

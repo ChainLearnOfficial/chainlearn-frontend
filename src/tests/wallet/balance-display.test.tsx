@@ -65,6 +65,14 @@ describe("BalanceDisplay", () => {
     expect(link).toHaveAttribute("href", "/rewards");
   });
 
+  it("refreshes through the accessible balance button", async () => {
+    const user = userEvent.setup();
+    rewardsMock.refetch.mockClear();
+    render(<BalanceDisplay />);
+    await user.click(screen.getByRole("button", { name: "Refresh balance" }));
+    expect(rewardsMock.refetch).toHaveBeenCalledTimes(1);
+  });
+
   it("copies the issuer address on click", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn();
@@ -73,7 +81,7 @@ describe("BalanceDisplay", () => {
       value: { writeText },
     });
     render(<BalanceDisplay />);
-    await user.click(screen.getByTitle("Copy contract address"));
+    await user.click(screen.getByRole("button", { name: "Copy contract address" }));
     expect(writeText).toHaveBeenCalledWith(balances[0].tokenIssuer);
   });
 });
