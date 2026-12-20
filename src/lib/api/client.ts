@@ -615,6 +615,44 @@ class ApiClient {
     }
   }
 
+  async postFormData<T>(
+    path: string,
+    formData: FormData,
+    jwt?: string,
+    signal?: AbortSignal,
+    timeout?: number
+  ): Promise<ApiResponse<T | null>> {
+    try {
+      const headers: HeadersInit = {};
+      if (jwt) {
+        headers["Authorization"] = `Bearer ${jwt}`;
+      }
+      const response = await this.fetchWithRetry(
+        `${this.baseUrl}${path}`,
+        {
+          method: "POST",
+          headers,
+          body: formData,
+        },
+        0,
+        signal,
+        timeout
+      );
+      const data = await this.processResponse<T>(response);
+      this.invalidateCache();
+      return data;
+    } catch (error) {
+      if (isAbortError(error)) {
+        throw error;
+      }
+      await this.notifyErrorInterceptors(error);
+      if (error instanceof ApiError) {
+        this.handleApiError(error);
+      }
+      throw error;
+    }
+  }
+
   async put<T>(
     path: string,
     body: unknown,

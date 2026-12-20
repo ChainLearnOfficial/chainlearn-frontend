@@ -8,6 +8,7 @@ const mockAddToast = vi.fn();
 const mockRevoke = vi.fn();
 const mockGetProfile = vi.fn();
 const mockUpdateProfile = vi.fn();
+const mockUploadAvatar = vi.fn();
 
 const mockSessions = [
   {
@@ -62,18 +63,32 @@ vi.mock("@/lib/hooks/use-sessions", () => ({
 vi.mock("@/lib/api/auth", () => ({
   getProfile: (...args: unknown[]) => mockGetProfile(...args),
   updateProfile: (...args: unknown[]) => mockUpdateProfile(...args),
+  uploadAvatar: (...args: unknown[]) => mockUploadAvatar(...args),
 }));
 
 vi.mock("@/components/shared/avatar-upload", () => ({
   AvatarUpload: ({
     currentAvatarUrl,
     name,
+    onUpload,
   }: {
     currentAvatarUrl?: string;
     name: string;
+    onUpload: (file: File) => Promise<void>;
   }) => (
     <div data-testid="avatar-upload" data-avatar-url={currentAvatarUrl ?? ""}>
-      {name}
+      <span>{name}</span>
+      <button
+        type="button"
+        onClick={() => {
+          const file = new File(["avatar-bytes"], "avatar.jpg", {
+            type: "image/jpeg",
+          });
+          void onUpload(file).catch(() => {});
+        }}
+      >
+        Trigger Avatar Upload
+      </button>
     </div>
   ),
 }));
@@ -89,10 +104,17 @@ describe("SettingsPage session revocation confirmation", () => {
       learningGoals: ["Soroban"],
       preferredPace: "moderate",
       language: "English",
+      avatarUrl: "https://cdn.example.com/initial-avatar.jpg",
       createdAt: "2026-01-01T00:00:00Z",
       updatedAt: "2026-01-01T00:00:00Z",
     });
     mockRevoke.mockResolvedValue(undefined);
+    mockUploadAvatar.mockResolvedValue({
+      avatarUrl: "https://cdn.example.com/new-avatar.jpg",
+    });
+    mockUpdateProfile.mockResolvedValue({
+      avatarUrl: "https://cdn.example.com/new-avatar.jpg",
+    });
   });
 
   it("opens a confirmation dialog before revoking a session and can be cancelled", async () => {
@@ -155,5 +177,85 @@ describe("SettingsPage session revocation confirmation", () => {
       screen.getByText(/warning: you are about to revoke your current session/i)
     ).toBeInTheDocument();
     expect(mockRevoke).not.toHaveBeenCalled();
+  });
+});
+
+describe("SettingsPage avatar upload", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetProfile.mockResolvedValue({
+      id: "user-1",
+      walletAddress: "GABC1234567890",
+      displayName: "Alice",
+      background: "Developer",
+      learningGoals: ["Soroban"],
+      preferredPace: "moderate",
+      language: "English",
+      avatarUrl: "https://cdn.example.com/initial-avatar.jpg",
+      createdAt: "2026-01-01T00:00:00Z",
+      updatedAt: "2026-01-01T00:00:00Z",
+    });
+    mockUploadAvatar.mockResolvedValue({
+      avatarUrl: "https://cdn.example.com/new-avatar.jpg",
+    });
+    mockUpdateProfile.mockResolvedValue({
+      avatarUrl: "https://cdn.example.com/new-avatar.jpg",
+    });
+  });
+
+  it("loads the profile avatarUrl and updates it after uploading a new avatar", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("avatar-upload")).toHaveAttribute(
+        "data-avatar-url",
+        "https://cdn.example.com/initial-avatar.jpg"
+      );
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Trigger Avatar Upload" })
+    );
+
+    await waitFor(() => {
+      expect(mockUploadAvatar).toHaveBeenCalledWith(
+        "test-jwt",
+        expect.any(File)
+      );
+      expect(mockUpdateProfile).toHaveBeenCalledWith("test-jwt", {
+        avatarUrl: "https://cdn.example.com/new-avatar.jpg",
+      });
+      expect(screen.getByTestId("avatar-upload")).toHaveAttribute(
+        "data-avatar-url",
+        "https://cdn.example.com/new-avatar.jpg"
+      );
+    });
+  });
+
+  it("keeps the existing avatarUrl when upload fails", async () => {
+    mockUploadAvatar.mockRejectedValueOnce(new Error("Upload failed"));
+    const user = userEvent.setup();
+    render(<SettingsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("avatar-upload")).toHaveAttribute(
+        "data-avatar-url",
+        "https://cdn.example.com/initial-avatar.jpg"
+      );
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "Trigger Avatar Upload" })
+    );
+
+    await waitFor(() => {
+      expect(mockUploadAvatar).toHaveBeenCalled();
+    });
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+    expect(screen.getByTestId("avatar-upload")).toHaveAttribute(
+      "data-avatar-url",
+      "https://cdn.example.com/initial-avatar.jpg"
+    );
   });
 });

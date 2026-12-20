@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useSessions } from "@/lib/hooks/use-sessions";
 import { useToastContext } from "@/components/shared/toast";
-import { getProfile, updateProfile } from "@/lib/api/auth";
+import { getProfile, updateProfile, uploadAvatar } from "@/lib/api/auth";
 import type { UserSession } from "@/types/api";
 import { SUPPORTED_LANGUAGES } from "@/lib/constants/languages";
 import { AvatarUpload } from "@/components/shared/avatar-upload";
@@ -58,6 +58,7 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [displayName, setDisplayName] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
   const [background, setBackground] = useState("");
   const [learningGoals, setLearningGoals] = useState("");
   const [pace, setPace] = useState<"slow" | "moderate" | "fast">("moderate");
@@ -76,6 +77,7 @@ export default function SettingsPage() {
     getProfile(jwt)
       .then((profile) => {
         setDisplayName(profile.displayName ?? "");
+        setAvatarUrl(profile.avatarUrl);
         setBackground(profile.background ?? "");
         setLearningGoals((profile.learningGoals ?? []).join(", "));
         setPace(profile.preferredPace ?? "moderate");
@@ -107,6 +109,17 @@ export default function SettingsPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleAvatarUpload = async (file: File) => {
+    if (!jwt) {
+      throw new Error("Authentication required to upload avatar");
+    }
+    const { avatarUrl: uploadedUrl } = await uploadAvatar(jwt, file);
+    const updatedProfile = await updateProfile(jwt, {
+      avatarUrl: uploadedUrl,
+    });
+    setAvatarUrl(updatedProfile.avatarUrl ?? uploadedUrl);
   };
 
   const handleRevokeSession = async (sessionId: string) => {
@@ -143,19 +156,12 @@ export default function SettingsPage() {
           <CardTitle className="text-lg">Profile Information</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* Avatar Upload — upload is not yet wired to a backend (#486).
-              Show a clear "coming soon" placeholder instead of a fake success. */}
           <div className="flex flex-col items-center mb-6 gap-2">
             <AvatarUpload
-              currentAvatarUrl={undefined}
+              currentAvatarUrl={avatarUrl}
               name={displayName || walletAddress || "User"}
-              onUpload={async () => {
-                addToast("Avatar upload is not yet available", "info");
-              }}
+              onUpload={handleAvatarUpload}
             />
-            <p className="text-xs text-gray-400 dark:text-gray-500">
-              Avatar upload coming soon
-            </p>
           </div>
 
           {/* Display Name */}

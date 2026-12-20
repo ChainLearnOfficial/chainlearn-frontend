@@ -81,6 +81,27 @@ export async function updateProfile(
 }
 
 /**
+ * Upload a new avatar image for the authenticated user.
+ */
+export async function uploadAvatar(
+  jwt: string,
+  file: File,
+  signal?: AbortSignal
+): Promise<{ avatarUrl: string }> {
+  const validToken = await getValidToken();
+  const token = validToken || jwt;
+  const formData = new FormData();
+  formData.append("avatar", file);
+  const response = await apiClient.postFormData<{ avatarUrl: string }>(
+    "/auth/profile/avatar",
+    formData,
+    token,
+    signal
+  );
+  return requireApiData(response.data);
+}
+
+/**
  * Refresh an expired access token using POST /api/v1/auth/refresh (or /auth/refresh).
  */
 export async function refreshToken(
