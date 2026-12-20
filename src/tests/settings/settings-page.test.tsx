@@ -1,0 +1,159 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import SettingsPage from "@/app/settings/page";
+
+const mockPush = vi.fn();
+const mockAddToast = vi.fn();
+const mockRevoke = vi.fn();
+const mockGetProfile = vi.fn();
+const mockUpdateProfile = vi.fn();
+
+const mockSessions = [
+  {
+    id: "session-current",
+    device: "MacBook Pro",
+    browser: "Chrome",
+    os: "macOS",
+    ipAddress: "192.168.1.1",
+    lastActive: "Just now",
+    createdAt: "2026-01-01T00:00:00Z",
+    isCurrent: true,
+  },
+  {
+    id: "session-other",
+    device: "iPhone 15",
+    browser: "Safari",
+    os: "iOS",
+    ipAddress: "10.0.0.2",
+    lastActive: "2 hours ago",
+    createdAt: "2026-01-01T00:00:00Z",
+    isCurrent: false,
+  },
+];
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mockPush }),
+}));
+
+vi.mock("@/lib/hooks/use-auth", () => ({
+  useAuth: () => ({
+    jwt: "test-jwt",
+    isAuthenticated: true,
+    walletAddress: "GABC1234567890",
+  }),
+}));
+
+vi.mock("@/components/shared/toast", () => ({
+  useToastContext: () => ({
+    addToast: mockAddToast,
+  }),
+}));
+
+vi.mock("@/lib/hooks/use-sessions", () => ({
+  useSessions: () => ({
+    sessions: mockSessions,
+    loading: false,
+    revokingId: null,
+    revoke: mockRevoke,
+  }),
+}));
+
+vi.mock("@/lib/api/auth", () => ({
+  getProfile: (...args: unknown[]) => mockGetProfile(...args),
+  updateProfile: (...args: unknown[]) => mockUpdateProfile(...args),
+}));
+
+vi.mock("@/components/shared/avatar-upload", () => ({
+  AvatarUpload: ({
+    currentAvatarUrl,
+    name,
+  }: {
+    currentAvatarUrl?: string;
+    name: string;
+  }) => (
+    <div data-testid="avatar-upload" data-avatar-url={currentAvatarUrl ?? ""}>
+      {name}
+    </div>
+  ),
+}));
+
+describe("SettingsPage session revocation confirmation", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockGetProfile.mockResolvedValue({
+      id: "user-1",
+      walletAddress: "GABC1234567890",
+      displayName: "Alice",
+      background: "Developer",
+      learningGoals: ["Soroban"],
+      preferredPace: "moderate",
+      language: "English",
+      createdAt: "2026-01-01T00:00:00Z",
+      updatedAt: "2026-01-01T00:00:00Z",
+    });
+    mockRevoke.mockResolvedValue(undefined);
+  });
+
+  it("opens a confirmation dialog before revoking a session and can be cancelled", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("iPhone 15")).toBeInTheDocument();
+    });
+
+    const revokeButtons = screen.getAllByRole("button", { name: /revoke/i });
+    await user.click(revokeButtons[1]);
+
+    expect(screen.getByText("Revoke Session?")).toBeInTheDocument();
+    expect(mockRevoke).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Revoke Session?")).not.toBeInTheDocument();
+    });
+    expect(mockRevoke).not.toHaveBeenCalled();
+  });
+
+  it("revokes the session after confirming in the dialog", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("iPhone 15")).toBeInTheDocument();
+    });
+
+    const revokeButtons = screen.getAllByRole("button", { name: /revoke/i });
+    await user.click(revokeButtons[1]);
+
+    await user.click(screen.getByRole("button", { name: "Revoke Session" }));
+
+    await waitFor(() => {
+      expect(mockRevoke).toHaveBeenCalledWith("session-other");
+    });
+    expect(mockAddToast).toHaveBeenCalledWith(
+      "Session revoked successfully",
+      "success"
+    );
+  });
+
+  it("shows a warning when revoking the current session", async () => {
+    const user = userEvent.setup();
+    render(<SettingsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("MacBook Pro")).toBeInTheDocument();
+    });
+
+    const revokeButtons = screen.getAllByRole("button", { name: /revoke/i });
+    await user.click(revokeButtons[0]);
+
+    expect(screen.getByText("Revoke Current Session?")).toBeInTheDocument();
+    expect(
+      screen.getByText(/warning: you are about to revoke your current session/i)
+    ).toBeInTheDocument();
+    expect(mockRevoke).not.toHaveBeenCalled();
+  });
+});

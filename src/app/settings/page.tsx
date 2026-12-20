@@ -7,8 +7,10 @@ import { useAuth } from "@/lib/hooks/use-auth";
 import { useSessions } from "@/lib/hooks/use-sessions";
 import { useToastContext } from "@/components/shared/toast";
 import { getProfile, updateProfile } from "@/lib/api/auth";
+import type { UserSession } from "@/types/api";
 import { SUPPORTED_LANGUAGES } from "@/lib/constants/languages";
 import { AvatarUpload } from "@/components/shared/avatar-upload";
+import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -60,6 +62,9 @@ export default function SettingsPage() {
   const [learningGoals, setLearningGoals] = useState("");
   const [pace, setPace] = useState<"slow" | "moderate" | "fast">("moderate");
   const [language, setLanguage] = useState<string>(SUPPORTED_LANGUAGES[0]);
+  const [sessionToRevoke, setSessionToRevoke] = useState<UserSession | null>(
+    null
+  );
 
   useEffect(() => {
     if (!isAuthenticated || !jwt) {
@@ -108,6 +113,7 @@ export default function SettingsPage() {
     try {
       await revoke(sessionId);
       addToast("Session revoked successfully", "success");
+      setSessionToRevoke(null);
     } catch {
       addToast("Failed to revoke session", "error");
     }
@@ -339,28 +345,53 @@ export default function SettingsPage() {
                     </div>
                   </div>
 
-                  {!session.isCurrent && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleRevokeSession(session.id)}
-                      disabled={revokingId === session.id}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
-                    >
-                      {revokingId === session.id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
-                      ) : (
-                        <Trash2 className="h-3.5 w-3.5 mr-1" />
-                      )}
-                      Revoke
-                    </Button>
-                  )}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSessionToRevoke(session)}
+                    disabled={revokingId === session.id}
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30"
+                  >
+                    {revokingId === session.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" />
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5 mr-1" />
+                    )}
+                    Revoke
+                  </Button>
                 </div>
               ))}
             </div>
           )}
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        open={Boolean(sessionToRevoke)}
+        onOpenChange={(open) => {
+          if (!open) setSessionToRevoke(null);
+        }}
+        title={
+          sessionToRevoke?.isCurrent
+            ? "Revoke Current Session?"
+            : "Revoke Session?"
+        }
+        description={
+          sessionToRevoke?.isCurrent
+            ? "Warning: You are about to revoke your current session. You will be signed out of this device immediately and will need to reconnect your wallet."
+            : `Are you sure you want to revoke the session on ${sessionToRevoke?.device || "this device"}? That device will be signed out immediately.`
+        }
+        confirmLabel="Revoke Session"
+        destructive
+        loading={
+          Boolean(sessionToRevoke) && revokingId === sessionToRevoke?.id
+        }
+        onConfirm={() => {
+          if (sessionToRevoke) {
+            void handleRevokeSession(sessionToRevoke.id);
+          }
+        }}
+      />
     </div>
   );
 }
