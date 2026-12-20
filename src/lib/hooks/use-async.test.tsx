@@ -55,7 +55,9 @@ describe("useAsync", () => {
   });
 
   it("forwards execute arguments to the async function after the signal", async () => {
-    const fn = vi.fn(async (_signal: AbortSignal, id: string) => `course-${id}`);
+    const fn = vi.fn(
+      async (_signal: AbortSignal, id: string) => `course-${id}`
+    );
     const { result } = renderHook(() => useAsync(fn));
 
     await act(async () => {

@@ -7,7 +7,8 @@ const signAndSubmitTransaction = vi.fn();
 
 vi.mock("@/lib/stellar/transactions", () => ({
   simulateContractCall: (...args: unknown[]) => simulateContractCall(...args),
-  signAndSubmitTransaction: (...args: unknown[]) => signAndSubmitTransaction(...args),
+  signAndSubmitTransaction: (...args: unknown[]) =>
+    signAndSubmitTransaction(...args),
 }));
 
 /**
@@ -38,7 +39,7 @@ describe("getContractBalance / readRewardBalance (#359)", () => {
   it("returns the balance as a string, exact for values beyond Number.MAX_SAFE_INTEGER", async () => {
     const { getContractBalance } = await import("@/lib/stellar/contracts");
     simulateContractCall.mockResolvedValue(
-      simResult(9007199254740993n, "i128"),
+      simResult(9007199254740993n, "i128")
     );
 
     const balance = await getContractBalance("rewards", "GUSER", "testnet");
@@ -48,7 +49,7 @@ describe("getContractBalance / readRewardBalance (#359)", () => {
       "CREWARDS",
       "balance",
       ["GUSER"],
-      "testnet",
+      "testnet"
     );
   });
 
@@ -63,7 +64,7 @@ describe("getContractBalance / readRewardBalance (#359)", () => {
       "CREWARDS",
       "balance",
       ["GUSER"],
-      "testnet",
+      "testnet"
     );
   });
 
@@ -72,7 +73,7 @@ describe("getContractBalance / readRewardBalance (#359)", () => {
     const { getContractBalance } = await import("@/lib/stellar/contracts");
 
     await expect(
-      getContractBalance("rewards", "GUSER", "public"),
+      getContractBalance("rewards", "GUSER", "public")
     ).rejects.toThrow(/rewards.*not configured for public/);
     expect(simulateContractCall).not.toHaveBeenCalled();
   });
@@ -82,7 +83,7 @@ describe("getContractBalance / readRewardBalance (#359)", () => {
     simulateContractCall.mockRejectedValue(new Error("RPC unreachable"));
 
     await expect(
-      getContractBalance("rewards", "GUSER", "testnet"),
+      getContractBalance("rewards", "GUSER", "testnet")
     ).rejects.toThrow("RPC unreachable");
   });
 });
@@ -93,7 +94,7 @@ describe("decodeFirstSimResult, via getContractBalance (#359)", () => {
     simulateContractCall.mockResolvedValue(null);
 
     await expect(
-      getContractBalance("rewards", "GUSER", "testnet"),
+      getContractBalance("rewards", "GUSER", "testnet")
     ).rejects.toThrow("Invalid simulation result");
   });
 
@@ -102,7 +103,7 @@ describe("decodeFirstSimResult, via getContractBalance (#359)", () => {
     simulateContractCall.mockResolvedValue({ results: [] });
 
     await expect(
-      getContractBalance("rewards", "GUSER", "testnet"),
+      getContractBalance("rewards", "GUSER", "testnet")
     ).rejects.toThrow("No results in simulation response");
   });
 
@@ -111,7 +112,7 @@ describe("decodeFirstSimResult, via getContractBalance (#359)", () => {
     simulateContractCall.mockResolvedValue({ results: [{}] });
 
     await expect(
-      getContractBalance("rewards", "GUSER", "testnet"),
+      getContractBalance("rewards", "GUSER", "testnet")
     ).rejects.toThrow("Missing XDR in simulation result");
   });
 
@@ -121,7 +122,7 @@ describe("decodeFirstSimResult, via getContractBalance (#359)", () => {
     simulateContractCall.mockResolvedValue([{ xdr: scVal.toXDR("base64") }]);
 
     await expect(
-      getContractBalance("rewards", "GUSER", "testnet"),
+      getContractBalance("rewards", "GUSER", "testnet")
     ).resolves.toBe("777");
   });
 });
@@ -134,10 +135,12 @@ describe("verifyCredentialOnChain (#359)", () => {
         valid: true,
         owner: "GOWNER",
         issued_at: nativeToScVal(1700000000, { type: "u32" }),
-      }),
+      })
     );
 
-    await expect(verifyCredentialOnChain("token-1", "testnet")).resolves.toEqual({
+    await expect(
+      verifyCredentialOnChain("token-1", "testnet")
+    ).resolves.toEqual({
       valid: true,
       owner: "GOWNER",
       issuedAt: 1700000000,
@@ -146,10 +149,12 @@ describe("verifyCredentialOnChain (#359)", () => {
 
   it("returns valid: false when the contract reports it false", async () => {
     const { verifyCredentialOnChain } = await import("@/lib/stellar/contracts");
-    simulateContractCall.mockResolvedValue(simResult({ valid: false, owner: "GOWNER" }));
+    simulateContractCall.mockResolvedValue(
+      simResult({ valid: false, owner: "GOWNER" })
+    );
 
     await expect(
-      verifyCredentialOnChain("token-1", "testnet"),
+      verifyCredentialOnChain("token-1", "testnet")
     ).resolves.toMatchObject({ valid: false });
   });
 
@@ -157,7 +162,9 @@ describe("verifyCredentialOnChain (#359)", () => {
     const { verifyCredentialOnChain } = await import("@/lib/stellar/contracts");
     simulateContractCall.mockResolvedValue(simResult(true));
 
-    await expect(verifyCredentialOnChain("token-1", "testnet")).resolves.toEqual({
+    await expect(
+      verifyCredentialOnChain("token-1", "testnet")
+    ).resolves.toEqual({
       valid: false,
     });
   });
@@ -169,11 +176,14 @@ describe("verifyCredentialOnChain (#359)", () => {
     // the current behavior; it is not fixed by this test-only PR.
     const { verifyCredentialOnChain } = await import("@/lib/stellar/contracts");
     simulateContractCall.mockResolvedValue(
-      simResult({ owner: "GOWNER", issued_at: nativeToScVal(1, { type: "u32" }) }),
+      simResult({
+        owner: "GOWNER",
+        issued_at: nativeToScVal(1, { type: "u32" }),
+      })
     );
 
     await expect(
-      verifyCredentialOnChain("token-1", "testnet"),
+      verifyCredentialOnChain("token-1", "testnet")
     ).resolves.toMatchObject({ valid: true });
   });
 
@@ -191,7 +201,7 @@ describe("verifyCredentialOnChain (#359)", () => {
         valid: true,
         owner: "GOWNER",
         issued_at: nativeToScVal(1700000000, { type: "u64" }),
-      }),
+      })
     );
 
     const result = await verifyCredentialOnChain("token-1", "testnet");
@@ -203,7 +213,7 @@ describe("verifyCredentialOnChain (#359)", () => {
   it("ignores a non-string owner field", async () => {
     const { verifyCredentialOnChain } = await import("@/lib/stellar/contracts");
     simulateContractCall.mockResolvedValue(
-      simResult({ valid: true, owner: nativeToScVal(123, { type: "u32" }) }),
+      simResult({ valid: true, owner: nativeToScVal(123, { type: "u32" }) })
     );
 
     const result = await verifyCredentialOnChain("token-1", "testnet");
@@ -218,13 +228,13 @@ describe("getProgressOnChain (#359)", () => {
     simulateContractCall.mockResolvedValue(simResult(42, "u32"));
 
     await expect(
-      getProgressOnChain("GUSER", "course-1", "testnet"),
+      getProgressOnChain("GUSER", "course-1", "testnet")
     ).resolves.toBe(42);
     expect(simulateContractCall).toHaveBeenCalledWith(
       "CCREDENTIALS",
       "get_progress",
       ["GUSER", "course-1"],
-      "testnet",
+      "testnet"
     );
   });
 
@@ -233,7 +243,7 @@ describe("getProgressOnChain (#359)", () => {
     simulateContractCall.mockResolvedValue(simResult("not-a-number"));
 
     await expect(
-      getProgressOnChain("GUSER", "course-1", "testnet"),
+      getProgressOnChain("GUSER", "course-1", "testnet")
     ).resolves.toBe(0);
   });
 });
@@ -260,7 +270,7 @@ describe("readCredentialMetadata (#359)", () => {
       "CCREDENTIALS",
       "get_metadata",
       ["token-1"],
-      "testnet",
+      "testnet"
     );
   });
 });
@@ -271,8 +281,13 @@ describe("claimRewardOnChain / mintCredentialOnChain (#359)", () => {
     const txResult = { hash: "abc123", success: true };
     signAndSubmitTransaction.mockResolvedValue(txResult);
 
-    await expect(claimRewardOnChain("SIGNED_XDR", "testnet")).resolves.toBe(txResult);
-    expect(signAndSubmitTransaction).toHaveBeenCalledWith("SIGNED_XDR", "testnet");
+    await expect(claimRewardOnChain("SIGNED_XDR", "testnet")).resolves.toBe(
+      txResult
+    );
+    expect(signAndSubmitTransaction).toHaveBeenCalledWith(
+      "SIGNED_XDR",
+      "testnet"
+    );
   });
 
   it("mintCredentialOnChain delegates to signAndSubmitTransaction and returns its result", async () => {
@@ -280,8 +295,13 @@ describe("claimRewardOnChain / mintCredentialOnChain (#359)", () => {
     const txResult = { hash: "def456", success: true };
     signAndSubmitTransaction.mockResolvedValue(txResult);
 
-    await expect(mintCredentialOnChain("SIGNED_XDR", "testnet")).resolves.toBe(txResult);
-    expect(signAndSubmitTransaction).toHaveBeenCalledWith("SIGNED_XDR", "testnet");
+    await expect(mintCredentialOnChain("SIGNED_XDR", "testnet")).resolves.toBe(
+      txResult
+    );
+    expect(signAndSubmitTransaction).toHaveBeenCalledWith(
+      "SIGNED_XDR",
+      "testnet"
+    );
   });
 
   it("propagates a failed transaction result (not a throw) unchanged", async () => {
@@ -289,6 +309,8 @@ describe("claimRewardOnChain / mintCredentialOnChain (#359)", () => {
     const failure = { hash: "", success: false, error: "insufficient balance" };
     signAndSubmitTransaction.mockResolvedValue(failure);
 
-    await expect(claimRewardOnChain("SIGNED_XDR", "testnet")).resolves.toBe(failure);
+    await expect(claimRewardOnChain("SIGNED_XDR", "testnet")).resolves.toBe(
+      failure
+    );
   });
 });

@@ -22,7 +22,9 @@ export function TokenBalance({ balance, className }: TokenBalanceProps) {
         <Coins className="h-5 w-5 text-stellar-purple" />
       </div>
       <div>
-        <p className="text-xs text-gray-500 dark:text-gray-400">{balance.tokenCode}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          {balance.tokenCode}
+        </p>
         <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
           {formatTokenBalance(balance.balance, balance.decimals)}
         </p>

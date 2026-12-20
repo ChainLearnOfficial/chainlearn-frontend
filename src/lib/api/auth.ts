@@ -53,7 +53,11 @@ export async function getProfile(
 ): Promise<UserProfile> {
   const validToken = await getValidToken();
   const token = validToken || jwt;
-  const response = await apiClient.get<UserProfile>("/auth/profile", token, signal);
+  const response = await apiClient.get<UserProfile>(
+    "/auth/profile",
+    token,
+    signal
+  );
   return requireApiData(response.data);
 }
 
@@ -179,7 +183,11 @@ export async function getSessions(
 ): Promise<UserSession[]> {
   const validToken = await getValidToken();
   const token = validToken || jwt;
-  const response = await apiClient.get<UserSession[]>("/auth/sessions", token, signal);
+  const response = await apiClient.get<UserSession[]>(
+    "/auth/sessions",
+    token,
+    signal
+  );
   return requireApiData(response.data);
 }
 

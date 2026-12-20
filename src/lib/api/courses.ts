@@ -26,21 +26,21 @@ export interface GetCoursesParams {
 
 /**
  * Fetch the course catalog with optional filters and pagination parameters.
- * 
+ *
  * Supports two pagination strategies:
  * 1. **Offset-based**: Use `page` and `limit`/`pageSize` parameters
  * 2. **Cursor-based**: Use `cursor` parameter (for infinite scroll)
- * 
+ *
  * @example
  * // Offset-based pagination
  * const page1 = await getCourses({ page: 1, limit: 10 });
  * const page2 = await getCourses({ page: 2, limit: 10 });
- * 
+ *
  * @example
  * // Cursor-based pagination (infinite scroll)
  * const first = await getCourses({ limit: 10 });
  * const next = await getCourses({ cursor: first.nextCursor, limit: 10 });
- * 
+ *
  * @returns PaginatedResponse with:
  * - `data`: Array of courses
  * - `total`: Total number of courses matching filters
@@ -56,8 +56,10 @@ export async function getCourses(
   if (params?.category) searchParams.set("category", params.category);
   if (params?.difficulty) searchParams.set("difficulty", params.difficulty);
   if (params?.page !== undefined) searchParams.set("page", String(params.page));
-  if (params?.limit !== undefined) searchParams.set("limit", String(params.limit));
-  if (params?.pageSize !== undefined) searchParams.set("pageSize", String(params.pageSize));
+  if (params?.limit !== undefined)
+    searchParams.set("limit", String(params.limit));
+  if (params?.pageSize !== undefined)
+    searchParams.set("pageSize", String(params.pageSize));
   if (params?.cursor) searchParams.set("cursor", params.cursor);
 
   const query = searchParams.toString();
@@ -77,7 +79,11 @@ export async function getCourse(
   jwt?: string,
   signal?: AbortSignal
 ): Promise<Course> {
-  const response = await apiClient.get<Course>(`/courses/${courseId}`, jwt, signal);
+  const response = await apiClient.get<Course>(
+    `/courses/${courseId}`,
+    jwt,
+    signal
+  );
   return requireApiData(response.data);
 }
 
@@ -102,13 +108,13 @@ export async function enrollInCourse(
 
 /**
  * Fetch a single module's content within a course.
- * 
+ *
  * @param courseId - The course ID
  * @param moduleId - The module ID
  * @param jwt - Optional JWT token for authenticated requests
  * @param signal - Optional AbortSignal for request cancellation
  * @returns Module with full content including lessons and material
- * 
+ *
  * @throws {ApiError} When the request fails or module is not found
  */
 export async function getModule(
@@ -221,12 +227,12 @@ export function parseModuleContent(module: Module): ModuleContent {
 /**
  * Fetch all modules for a course in order.
  * This is a convenience function that fetches the course and returns sorted modules.
- * 
+ *
  * @param courseId - The course ID
  * @param jwt - Optional JWT token for authenticated requests
  * @param signal - Optional AbortSignal for request cancellation
  * @returns Array of modules sorted by order
- * 
+ *
  * @throws {ApiError} When the request fails or course is not found
  */
 export async function getCourseModules(
@@ -241,13 +247,13 @@ export async function getCourseModules(
 /**
  * Fetch multiple modules in a single batch.
  * Useful for preloading content or displaying multiple modules at once.
- * 
+ *
  * @param courseId - The course ID
  * @param moduleIds - Array of module IDs to fetch
  * @param jwt - Optional JWT token for authenticated requests
  * @param signal - Optional AbortSignal for request cancellation
  * @returns Array of modules in the same order as moduleIds
- * 
+ *
  * @throws {ApiError} When any request fails
  */
 export async function getModuleBatch(

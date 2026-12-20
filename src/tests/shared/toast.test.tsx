@@ -16,7 +16,7 @@ describe("Toast", () => {
     ["info", "border-blue-200"],
   ] as const)("variant=%s applies correct border class", (variant, cls) => {
     const { container } = render(
-      <Toast message="msg" variant={variant} onClose={vi.fn()} />,
+      <Toast message="msg" variant={variant} onClose={vi.fn()} />
     );
     expect((container.firstChild as HTMLElement).className).toContain(cls);
   });
@@ -62,9 +62,11 @@ describe("Toast", () => {
         onClose={onClose}
         autoClose={0}
         action={{ label: "View Transaction", onClick: onAction }}
-      />,
+      />
     );
-    await userEvent.click(screen.getByRole("button", { name: "View Transaction" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "View Transaction" })
+    );
     expect(onAction).toHaveBeenCalledTimes(1);
   });
 

@@ -34,7 +34,8 @@ export function useCredentials(options?: { enabled?: boolean }) {
       setCredentials(data);
     } catch (err) {
       if (isAbortError(err)) return;
-      const message = err instanceof Error ? err.message : "Failed to fetch credentials";
+      const message =
+        err instanceof Error ? err.message : "Failed to fetch credentials";
       setError(message);
     } finally {
       setFetched(true);
@@ -50,7 +51,8 @@ export function useCredentials(options?: { enabled?: boolean }) {
         setCredentials((prev) => [credential, ...prev]);
         return credential;
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Failed to mint credential";
+        const message =
+          err instanceof Error ? err.message : "Failed to mint credential";
         setError(message);
         throw err;
       }
@@ -86,7 +88,8 @@ export function useCredentialDetail(credentialId: string) {
       .then(setCredential)
       .catch((err) => {
         if (isAbortError(err)) return;
-        const message = err instanceof Error ? err.message : "Failed to load credential";
+        const message =
+          err instanceof Error ? err.message : "Failed to load credential";
         setError(message);
       })
       .finally(() => setLoading(false));
@@ -97,7 +100,8 @@ export function useCredentialDetail(credentialId: string) {
 }
 
 export function useVerifyCredential(credentialId: string) {
-  const [verification, setVerification] = useState<VerifyCredentialResult | null>(null);
+  const [verification, setVerification] =
+    useState<VerifyCredentialResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -115,9 +119,7 @@ export function useVerifyCredential(credentialId: string) {
       .then(setVerification)
       .catch((err) => {
         if (isAbortError(err)) return;
-        setError(
-          err instanceof Error ? err.message : "Verification failed"
-        );
+        setError(err instanceof Error ? err.message : "Verification failed");
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);

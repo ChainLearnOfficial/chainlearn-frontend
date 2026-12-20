@@ -109,7 +109,10 @@ export function NotificationBell() {
             </div>
           ) : error && notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
-              <Bell className="mb-3 h-8 w-8 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+              <Bell
+                className="mb-3 h-8 w-8 text-gray-300 dark:text-gray-600"
+                aria-hidden="true"
+              />
               <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                 Couldn&apos;t load notifications
               </p>
@@ -126,7 +129,10 @@ export function NotificationBell() {
             </div>
           ) : notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
-              <Bell className="mb-3 h-8 w-8 text-gray-300 dark:text-gray-600" aria-hidden="true" />
+              <Bell
+                className="mb-3 h-8 w-8 text-gray-300 dark:text-gray-600"
+                aria-hidden="true"
+              />
               <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                 No notifications
               </p>
@@ -134,7 +140,7 @@ export function NotificationBell() {
                 Rewards, credentials and announcements will show up here.
               </p>
             </div>
-) : (
+          ) : (
             <div>
               {notifications.map((notification) => {
                 const Icon = typeIcons[notification.type] ?? Info;

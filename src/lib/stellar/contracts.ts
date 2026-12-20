@@ -16,7 +16,10 @@ import { xdr, scValToNative } from "@stellar/stellar-sdk";
  * accesses: Next.js only inlines public env vars into the client bundle for
  * literal references, not for `process.env[name]`.
  */
-function readContractAddresses(): Record<NetworkType, Record<string, string | undefined>> {
+function readContractAddresses(): Record<
+  NetworkType,
+  Record<string, string | undefined>
+> {
   return {
     testnet: {
       rewards: process.env.NEXT_PUBLIC_REWARDS_CONTRACT_TESTNET,
@@ -57,7 +60,8 @@ function decodeFirstSimResult(simResult: unknown): unknown {
   }
 
   const resultArray =
-    "results" in simResult && Array.isArray((simResult as Record<string, unknown>).results)
+    "results" in simResult &&
+    Array.isArray((simResult as Record<string, unknown>).results)
       ? (simResult as Record<string, unknown>).results
       : simResult;
   if (!Array.isArray(resultArray) || resultArray.length === 0) {
@@ -88,7 +92,8 @@ export async function getContractBalance(
     [userAddress],
     network
   );
-  const balance = decodeFirstSimResult(simResult) as unknown as bigint | number | string;
+  const balance = decodeFirstSimResult(simResult) as unknown as
+    bigint | number | string;
   return String(balance);
 }
 
@@ -126,7 +131,8 @@ export async function verifyCredentialOnChain(
   return {
     valid: Boolean(record.valid ?? true),
     owner: typeof record.owner === "string" ? record.owner : undefined,
-    issuedAt: typeof record.issued_at === "number" ? record.issued_at : undefined,
+    issuedAt:
+      typeof record.issued_at === "number" ? record.issued_at : undefined,
   };
 }
 

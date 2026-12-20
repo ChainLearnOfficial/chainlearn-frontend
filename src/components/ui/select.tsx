@@ -44,8 +44,7 @@ const SelectContent = React.forwardRef<
       position={position}
       className={cn(
         "relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md dark:border-gray-800 dark:bg-gray-900",
-        position === "popper" &&
-          "translate-y-1 data-[side=top]:-translate-y-1",
+        position === "popper" && "translate-y-1 data-[side=top]:-translate-y-1",
         className
       )}
       {...props}

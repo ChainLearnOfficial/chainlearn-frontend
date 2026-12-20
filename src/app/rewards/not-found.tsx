@@ -24,10 +24,7 @@ export default function NotFound() {
           <ArrowLeft className="h-4 w-4" />
           View Rewards
         </Link>
-        <Link
-          href="/"
-          className={buttonVariants({ className: "gap-2" })}
-        >
+        <Link href="/" className={buttonVariants({ className: "gap-2" })}>
           <Gift className="h-4 w-4" />
           Back to Home
         </Link>

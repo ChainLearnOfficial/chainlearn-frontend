@@ -43,7 +43,10 @@ export function useSessions() {
       const fallbackSession: UserSession = {
         id: "current-session",
         device: "Current Device",
-        browser: typeof navigator !== "undefined" ? navigator.userAgent.split(" ")[0] : "Browser",
+        browser:
+          typeof navigator !== "undefined"
+            ? navigator.userAgent.split(" ")[0]
+            : "Browser",
         os: "Web",
         lastActive: "Just now",
         createdAt: new Date().toISOString(),
@@ -69,7 +72,8 @@ export function useSessions() {
         setSessions((prev) => prev.filter((s) => s.id !== sessionId));
         return true;
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to revoke session";
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to revoke session";
         setError(errorMessage);
         throw new Error(errorMessage);
       } finally {

@@ -13,7 +13,12 @@ import {
   getRecommendedCourses,
 } from "@/lib/api/courses";
 import { isAbortError } from "@/lib/api/client";
-import type { Course, CourseEnrollment, Module, RecommendedCourse } from "@/types/course";
+import type {
+  Course,
+  CourseEnrollment,
+  Module,
+  RecommendedCourse,
+} from "@/types/course";
 
 const CACHE_TTL_MS = 60_000;
 
@@ -128,7 +133,11 @@ function invalidateEnrollmentsCache(jwt?: string | null) {
  */
 export function useEnrollments() {
   const jwt = useAuthStore((s) => s.jwt);
-  const { enrollments, setEnrollments, enroll: addEnrollment } = useCourseStore();
+  const {
+    enrollments,
+    setEnrollments,
+    enroll: addEnrollment,
+  } = useCourseStore();
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -178,7 +187,11 @@ export function useEnrollments() {
 export function useCourses(options?: { enabled?: boolean }) {
   const enabled = options?.enabled ?? true;
   const jwt = useAuthStore((s) => s.jwt);
-  const { enrollments, setEnrollments, enroll: addEnrollment } = useCourseStore();
+  const {
+    enrollments,
+    setEnrollments,
+    enroll: addEnrollment,
+  } = useCourseStore();
   const [courses, setCourses] = useState<Course[]>(() => {
     return getCachedCourses(coursesCacheKey()) ?? [];
   });
@@ -212,7 +225,9 @@ export function useCourses(options?: { enabled?: boolean }) {
       } catch (err) {
         if (isAbortError(err)) return;
         setFetched(true);
-        setError(err instanceof Error ? err.message : "Failed to fetch courses");
+        setError(
+          err instanceof Error ? err.message : "Failed to fetch courses"
+        );
       }
     },
     []
@@ -294,7 +309,7 @@ function dedupeCourses(list: Course[]): Course[] {
  * Loads the course catalog page-by-page as the user scrolls, instead of
  * fetching the entire catalog up front. Search is applied client-side over
  * the already-loaded pages.
- * 
+ *
  * Supports both offset-based pagination (page/limit) and cursor-based pagination.
  * Automatically deduplicates courses to handle potential overlaps.
  */
@@ -420,7 +435,12 @@ export function useModule(courseId: string, moduleId: string) {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
-    getModule(courseId, moduleId, jwtRef.current ?? undefined, controller.signal)
+    getModule(
+      courseId,
+      moduleId,
+      jwtRef.current ?? undefined,
+      controller.signal
+    )
       .then(setModule)
       .catch((err) => {
         if (isAbortError(err)) return;
@@ -441,8 +461,17 @@ export function useModule(courseId: string, moduleId: string) {
     updateProgress(courseId, moduleId);
     // Sync enrollments with server data so progress sources don't diverge
     invalidateEnrollmentsCache(token);
-    loadEnrollments(token).then(setEnrollments).catch(() => {});
-  }, [courseId, moduleId, updateProgress, setEnrollments, currentCourse, setCurrentCourse]);
+    loadEnrollments(token)
+      .then(setEnrollments)
+      .catch(() => {});
+  }, [
+    courseId,
+    moduleId,
+    updateProgress,
+    setEnrollments,
+    currentCourse,
+    setCurrentCourse,
+  ]);
 
   return { module, loading, error, complete };
 }
@@ -468,7 +497,8 @@ export function useRecommendedCourses(options?: { enabled?: boolean }) {
       .then(setRecommended)
       .catch((err) => {
         if (isAbortError(err)) return;
-        const message = err instanceof Error ? err.message : "Failed to load recommendations";
+        const message =
+          err instanceof Error ? err.message : "Failed to load recommendations";
         setError(message);
       })
       .finally(() => setFetched(true));

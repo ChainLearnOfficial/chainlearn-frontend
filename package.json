@@ -2,11 +2,16 @@
   "name": "chainlearn-frontend",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
@@ -58,6 +63,7 @@
     "jsdom": "^29.1.1",
     "lint-staged": "^17.7.0",
     "postcss": "^8.4.49",
+    "prettier": "^3.10.3",
     "tailwindcss": "^3.4.16",
     "typescript": "^5.6.0",
     "vitest": "^4.1.11"

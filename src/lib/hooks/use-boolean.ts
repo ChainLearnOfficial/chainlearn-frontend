@@ -9,7 +9,7 @@ import { useCallback, useState } from "react";
  * `setTrue`, `setFalse`, and `toggle`.
  */
 export function useBoolean(
-  initialValue = false,
+  initialValue = false
 ): readonly [boolean, () => void, () => void, () => void] {
   const [value, setValue] = useState(initialValue);
 

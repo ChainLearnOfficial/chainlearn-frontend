@@ -36,15 +36,8 @@ export default function CoursesPage() {
   const [category, setCategory] = useState("All");
   const [difficulty, setDifficulty] = useState("All");
 
-  const {
-    courses,
-    hasMore,
-    loading,
-    loadingMore,
-    error,
-    loadMore,
-    total,
-  } = useInfiniteCourses({ category, difficulty });
+  const { courses, hasMore, loading, loadingMore, error, loadMore, total } =
+    useInfiniteCourses({ category, difficulty });
 
   const enrolledIds = useMemo(
     () => new Set(enrollments.map((e) => e.courseId)),
@@ -88,7 +81,9 @@ export default function CoursesPage() {
         </h1>
         <p className="text-gray-500 mt-1 dark:text-gray-400">
           Browse courses and start earning tokens and credentials.
-          {!loading && total > 0 && ` ${total} course${total !== 1 ? 's' : ''} available.`}
+          {!loading &&
+            total > 0 &&
+            ` ${total} course${total !== 1 ? "s" : ""} available.`}
         </p>
       </div>
 
@@ -172,7 +167,11 @@ export default function CoursesPage() {
         </div>
       ) : error ? (
         <div className="text-center py-16">
-          <p role="alert" aria-live="polite" className="text-gray-500 dark:text-gray-400">
+          <p
+            role="alert"
+            aria-live="polite"
+            className="text-gray-500 dark:text-gray-400"
+          >
             {error}
           </p>
           <Button

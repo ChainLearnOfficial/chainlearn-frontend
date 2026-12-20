@@ -199,7 +199,9 @@ export function useToast() {
         typeof options === "string" ? { variant: options } : options;
       setToasts((prev) => {
         const withoutDuplicate = prev.filter(
-          (toast) => toast.message !== message || toast.variant !== (opts.variant ?? "info")
+          (toast) =>
+            toast.message !== message ||
+            toast.variant !== (opts.variant ?? "info")
         );
         return [
           ...withoutDuplicate,
@@ -243,10 +245,7 @@ export function useToast() {
 }
 
 interface ToastContextValue {
-  addToast: (
-    message: string,
-    options?: ToastVariant | AddToastOptions
-  ) => void;
+  addToast: (message: string, options?: ToastVariant | AddToastOptions) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);

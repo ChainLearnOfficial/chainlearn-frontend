@@ -59,6 +59,8 @@ describe("CourseProgressCard", () => {
     const { container } = render(
       <CourseProgressCard {...baseProps} progress={10} className="my-class" />
     );
-    expect((container.firstChild as HTMLElement).className).toContain("my-class");
+    expect((container.firstChild as HTMLElement).className).toContain(
+      "my-class"
+    );
   });
 });

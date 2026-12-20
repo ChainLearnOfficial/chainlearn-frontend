@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Avatar, AvatarFallback, AvatarImage, getInitials } from "@/components/ui/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  getInitials,
+} from "@/components/ui/avatar";
 
 describe("Avatar", () => {
   it("renders fallback initials", () => {
@@ -31,7 +36,9 @@ describe("Avatar", () => {
         <AvatarFallback>AB</AvatarFallback>
       </Avatar>
     );
-    expect((container.firstChild as HTMLElement).className).toContain("custom-class");
+    expect((container.firstChild as HTMLElement).className).toContain(
+      "custom-class"
+    );
   });
 
   it("forwards ref", () => {

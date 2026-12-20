@@ -73,10 +73,7 @@ export default function RootLayout({
         </a>
         <ErrorBoundary
           showErrorDetails={process.env.NODE_ENV === "development"}
-          onError={(error, errorInfo) => {
-            
-            
-          }}
+          onError={(error, errorInfo) => {}}
         >
           <WalletProvider>
             <TooltipProvider>

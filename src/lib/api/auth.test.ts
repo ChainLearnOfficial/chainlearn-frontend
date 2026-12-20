@@ -72,6 +72,16 @@ describe("API auth module", () => {
         undefined,
         signal
       );
+describe("auth API", () => {
+  describe("getChallenge", () => {
+    it("fetches a challenge for a wallet address", async () => {
+      mockGet.mockResolvedValue({
+        data: { challenge: "abc123" },
+        success: true,
+      });
+      const result = await getChallenge("GABC");
+      expect(result).toBe("abc123");
+      expect(mockGet).toHaveBeenCalledWith("/auth/challenge?address=GABC");
     });
 
     it("submits signed challenge to verifySignature", async () => {
@@ -248,6 +258,19 @@ describe("API auth module", () => {
       const result = await getSessions("fallback");
       expect(result).toEqual(sessions);
       expect(apiClient.get).toHaveBeenCalledWith("/auth/sessions", "session-jwt", undefined);
+  describe("refreshToken", () => {
+    it("refreshes tokens with refresh token", async () => {
+      const tokens = {
+        accessToken: "new",
+        refreshToken: "newRt",
+        expiresIn: 3600,
+      };
+      mockPost.mockResolvedValue({ data: tokens, success: true });
+      const result = await refreshToken("old-rt");
+      expect(result).toEqual(tokens);
+      expect(mockPost).toHaveBeenCalledWith("/auth/refresh", {
+        refreshToken: "old-rt",
+      });
     });
 
     it("revokes a session with encoded sessionId", async () => {

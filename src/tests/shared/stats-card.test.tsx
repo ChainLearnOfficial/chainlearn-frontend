@@ -34,7 +34,9 @@ describe("StatsCard", () => {
   });
 
   it("renders a down trend with the default label", () => {
-    render(<StatsCard icon={BookOpen} label="Courses" value={2} trend="down" />);
+    render(
+      <StatsCard icon={BookOpen} label="Courses" value={2} trend="down" />
+    );
     expect(screen.getByText("Trending down")).toBeInTheDocument();
   });
 
@@ -47,7 +49,9 @@ describe("StatsCard", () => {
         className="my-class"
       />
     );
-    expect((container.firstChild as HTMLElement).className).toContain("my-class");
+    expect((container.firstChild as HTMLElement).className).toContain(
+      "my-class"
+    );
   });
 
   it.each([
@@ -61,8 +65,8 @@ describe("StatsCard", () => {
     const { container } = render(
       <StatsCard icon={BookOpen} label="Courses" value={2} color={color} />
     );
-    expect((container.querySelector("[aria-hidden='true']") as HTMLElement).className).toContain(
-      cls
-    );
+    expect(
+      (container.querySelector("[aria-hidden='true']") as HTMLElement).className
+    ).toContain(cls);
   });
 });

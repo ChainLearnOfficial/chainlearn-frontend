@@ -27,8 +27,7 @@ const TableHeader = React.forwardRef<
 ));
 TableHeader.displayName = "TableHeader";
 
-export interface TableBodyProps
-  extends React.HTMLAttributes<HTMLTableSectionElement> {
+export interface TableBodyProps extends React.HTMLAttributes<HTMLTableSectionElement> {
   striped?: boolean;
 }
 
@@ -53,10 +52,7 @@ const TableFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tfoot
     ref={ref}
-    className={cn(
-      "border-t border-gray-200 bg-gray-50 font-medium",
-      className
-    )}
+    className={cn("border-t border-gray-200 bg-gray-50 font-medium", className)}
     {...props}
   />
 ));

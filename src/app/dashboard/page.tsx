@@ -70,7 +70,9 @@ function SectionError({ label, message }: { label: string; message: string }) {
     <Card>
       <CardContent className="py-6 text-center">
         <AlertTriangle className="mx-auto h-5 w-5 text-amber-500 mb-2" />
-        <p className="text-sm text-gray-600">{label}: {message}</p>
+        <p className="text-sm text-gray-600">
+          {label}: {message}
+        </p>
       </CardContent>
     </Card>
   );
@@ -88,16 +90,33 @@ export default function DashboardPage() {
   // Each section fetches only when its tab (or the overview summary) needs it.
   // State is kept across tab switches and fetches are memoized (#519).
   const { enrollments } = useEnrollments();
-  const { courses, loading: coursesLoading, error: coursesError } = useCourses({
+  const {
+    courses,
+    loading: coursesLoading,
+    error: coursesError,
+  } = useCourses({
     enabled: onCourses,
   });
-  const { recommended, loading: recommendedLoading, error: recommendedError } = useRecommendedCourses({
+  const {
+    recommended,
+    loading: recommendedLoading,
+    error: recommendedError,
+  } = useRecommendedCourses({
     enabled: onOverview,
   });
-  const { balances, history, loading: rewardsLoading, error: rewardsError } = useRewards({
+  const {
+    balances,
+    history,
+    loading: rewardsLoading,
+    error: rewardsError,
+  } = useRewards({
     enabled: onOverview || onRewards,
   });
-  const { credentials, loading: credentialsLoading, error: credentialsError } = useCredentials({
+  const {
+    credentials,
+    loading: credentialsLoading,
+    error: credentialsError,
+  } = useCredentials({
     enabled: onOverview || onCredentials,
   });
   const progress = useCourseStore((s) => s.progress);
@@ -176,7 +195,10 @@ export default function DashboardPage() {
               {recommendedLoading ? (
                 <CourseGridSkeleton count={3} />
               ) : recommendedError ? (
-                <SectionError label="Recommendations" message={recommendedError} />
+                <SectionError
+                  label="Recommendations"
+                  message={recommendedError}
+                />
               ) : recommended.length === 0 ? (
                 <Card>
                   <CardContent className="py-6 text-center text-sm text-gray-500">
@@ -198,7 +220,9 @@ export default function DashboardPage() {
           <SectionErrorBoundary label="Courses">
             <section className="mb-8">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-gray-900">My Courses</h2>
+                <h2 className="text-lg font-semibold text-gray-900">
+                  My Courses
+                </h2>
                 <Link href="/courses">
                   <Button variant="ghost" size="sm" className="gap-1">
                     Browse Catalog <ArrowRight className="h-4 w-4" />
