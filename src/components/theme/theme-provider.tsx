@@ -22,8 +22,35 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const STORAGE_KEY = "chainlearn-theme";
 
+function isTheme(value: unknown): value is Theme {
+  return value === "light" || value === "dark" || value === "system";
+}
+
+function readStoredTheme(): Theme {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return isTheme(stored) ? stored : "system";
+  } catch {
+    // localStorage can be unavailable (e.g. private browsing); use system.
+    return "system";
+  }
+}
+
+function persistTheme(theme: Theme) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, theme);
+  } catch {
+    // Ignore storage failures; the theme still applies for this session.
+  }
+}
+
 function getSystemTheme(): ResolvedTheme {
-  if (typeof window === "undefined") return "light";
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
+    return "light";
+  }
   return window.matchMedia("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light";
@@ -44,8 +71,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   // Read the persisted preference (or system default) after mount.
   useEffect(() => {
-    const stored =
-      (localStorage.getItem(STORAGE_KEY) as Theme | null) ?? "system";
+    const stored = readStoredTheme();
     const resolved = stored === "system" ? getSystemTheme() : stored;
     setThemeState(stored);
     setResolvedTheme(resolved);
@@ -70,7 +96,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const resolved = next === "system" ? getSystemTheme() : next;
     setResolvedTheme(resolved);
     applyTheme(resolved);
-    localStorage.setItem(STORAGE_KEY, next);
+    persistTheme(next);
   }, []);
 
   const toggleTheme = useCallback(() => {

@@ -7,21 +7,133 @@ export function truncateAddress(address: string, chars = 4): string {
   return `${address.slice(0, chars)}...${address.slice(-chars)}`;
 }
 
+interface ParsedDecimal {
+  negative: boolean;
+  digits: string;
+  scale: number;
+}
+
+function parseDecimal(value: string | number): ParsedDecimal | null {
+  let text: string;
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) return null;
+    if (Number.isInteger(value)) {
+      const asBigInt = BigInt(Math.trunc(value));
+      return {
+        negative: asBigInt < 0n,
+        digits: (asBigInt < 0n ? -asBigInt : asBigInt).toString(),
+        scale: 0,
+      };
+    }
+    text = Math.abs(value).toFixed(20);
+  } else {
+    text = value.trim();
+  }
+
+  // Support plain decimals and scientific notation without ever using Number.
+  const scientific = /^([+-]?)(\d*)(?:\.(\d*))?[eE]([+-]?\d+)$/.exec(text);
+  if (scientific) {
+    const [, sign, intPart = "", fracPart = "", expText] = scientific;
+    if (!intPart && !fracPart) return null;
+    const exponent = Number(expText);
+    if (!Number.isSafeInteger(exponent)) return null;
+    const digitsRaw = intPart + fracPart;
+    const pointIndex = intPart.length + exponent;
+    let digits: string;
+    let scale = 0;
+    if (pointIndex <= 0) {
+      digits = "0".repeat(-pointIndex) + digitsRaw;
+    } else if (pointIndex >= digitsRaw.length) {
+      digits = digitsRaw + "0".repeat(pointIndex - digitsRaw.length);
+    } else {
+      digits = digitsRaw;
+      scale = digitsRaw.length - pointIndex;
+    }
+    const normalized = digits.replace(/^0+(?=\d)/, "") || "0";
+    return { negative: sign === "-", digits: normalized, scale };
+  }
+
+  const plain = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/.exec(text);
+  if (!plain) return null;
+  const [, sign, intPart = "", fracPart = "", leadingFrac = ""] = plain;
+  const fraction = intPart ? fracPart : leadingFrac;
+  const digitsRaw = (intPart || "0") + fraction;
+  return {
+    negative: sign === "-",
+    digits: digitsRaw.replace(/^0+(?=\d)/, "") || "0",
+    scale: fraction.length,
+  };
+}
+
+function pow10(exponent: number): bigint {
+  return 10n ** BigInt(exponent);
+}
+
+function formatDecimal(
+  parsed: ParsedDecimal,
+  decimals: number,
+  displayDecimals: number,
+  locale: string,
+  minimumFractionDigits: number
+): string {
+  const fractionDigits = Math.max(0, Math.trunc(displayDecimals));
+  const minFraction = Math.min(
+    fractionDigits,
+    Math.max(0, Math.trunc(minimumFractionDigits))
+  );
+  const exponent =
+    fractionDigits - parsed.scale - Math.max(0, Math.trunc(decimals));
+  const raw = BigInt(parsed.digits);
+  let scaled: bigint;
+  if (exponent >= 0) {
+    scaled = raw * pow10(exponent);
+  } else {
+    const divisor = pow10(-exponent);
+    scaled = raw / divisor;
+    const remainder = raw % divisor;
+    // Round half away from zero (matches Intl for positive magnitudes).
+    if (remainder * 2n >= divisor) scaled += 1n;
+  }
+
+  const divisor = pow10(fractionDigits);
+  const integerPart = scaled / divisor;
+  const fractionPart = (scaled % divisor)
+    .toString()
+    .padStart(fractionDigits, "0");
+  const trimmedFraction = fractionPart.replace(/0+$/, "");
+
+  const formatter = new Intl.NumberFormat(locale, {
+    useGrouping: true,
+    maximumFractionDigits: 0,
+  });
+  const decimalSeparator =
+    new Intl.NumberFormat(locale)
+      .formatToParts(1.1)
+      .find((part) => part.type === "decimal")?.value ?? ".";
+
+  const integerText = formatter.format(integerPart);
+  const fractionText =
+    trimmedFraction.length < minFraction
+      ? trimmedFraction.padEnd(minFraction, "0")
+      : trimmedFraction;
+  const sign = parsed.negative && scaled !== 0n ? "-" : "";
+  return fractionText
+    ? `${sign}${integerText}${decimalSeparator}${fractionText}`
+    : `${sign}${integerText}`;
+}
+
 /**
  * Format a token balance string with the given number of decimal places.
+ * Uses BigInt decimal arithmetic so large Stellar balances keep full precision.
  */
 export function formatTokenBalance(
   balance: string | number,
   decimals = 7,
   displayDecimals = 2
 ): string {
-  const num = typeof balance === "string" ? parseFloat(balance) : balance;
-  if (isNaN(num)) return "0";
-  const adjusted = num / Math.pow(10, decimals);
-  return adjusted.toLocaleString("en-US", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: displayDecimals,
-  });
+  const parsed = parseDecimal(balance);
+  if (!parsed) return "0";
+  return formatDecimal(parsed, decimals, displayDecimals, "en-US", 0);
 }
 
 export function formatTokenAmount(
@@ -33,13 +145,24 @@ export function formatTokenAmount(
     maximumFractionDigits?: number;
   }
 ): string {
-  const value = typeof amount === "string" ? Number(amount) : amount;
-  if (!Number.isFinite(value)) return "";
+  const parsed = parseDecimal(amount);
+  if (!parsed) return "";
 
-  const formatted = new Intl.NumberFormat(options?.locale ?? "en-US", {
-    minimumFractionDigits: options?.minimumFractionDigits,
-    maximumFractionDigits: options?.maximumFractionDigits ?? 2,
-  }).format(value);
+  const maximumFractionDigits = Math.max(
+    0,
+    Math.trunc(options?.maximumFractionDigits ?? 2)
+  );
+  const minimumFractionDigits = Math.max(
+    0,
+    Math.trunc(options?.minimumFractionDigits ?? 0)
+  );
+  const formatted = formatDecimal(
+    parsed,
+    0,
+    maximumFractionDigits,
+    options?.locale ?? "en-US",
+    minimumFractionDigits
+  );
 
   return tokenCode ? `${formatted} ${tokenCode}` : formatted;
 }

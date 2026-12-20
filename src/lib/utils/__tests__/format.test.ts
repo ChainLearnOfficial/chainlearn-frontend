@@ -14,6 +14,8 @@ import {
   formatNumber,
   formatCompactNumber,
   formatPercent,
+  formatTokenBalance,
+  formatTokenAmount,
 } from "../format";
 
 describe("formatDate", () => {
@@ -180,5 +182,52 @@ describe("formatPercent", () => {
   });
   it("returns empty string for non-finite input", () => {
     expect(formatPercent(NaN)).toBe("");
+  });
+});
+
+describe("formatTokenBalance", () => {
+  it("formats large balances without precision loss", () => {
+    expect(formatTokenBalance("123456789012345678901234567")).toBe(
+      "12,345,678,901,234,567,890.12"
+    );
+    expect(formatTokenBalance("100000000000000000000000000")).toBe(
+      "10,000,000,000,000,000,000"
+    );
+  });
+
+  it("keeps full precision when displayDecimals is 7", () => {
+    expect(formatTokenBalance("10000000000000001", 7, 7)).toBe(
+      "1,000,000,000.0000001"
+    );
+  });
+
+  it("handles negative and invalid values", () => {
+    expect(formatTokenBalance("-15000000")).toBe("-1.5");
+    expect(formatTokenBalance("not-a-number")).toBe("0");
+    expect(formatTokenBalance("")).toBe("0");
+  });
+});
+
+describe("formatTokenAmount", () => {
+  it("formats large amounts beyond MAX_SAFE_INTEGER", () => {
+    expect(formatTokenAmount("12345678901234567890.1234567", "XLM")).toBe(
+      "12,345,678,901,234,567,890.12 XLM"
+    );
+  });
+
+  it("rounds huge amounts correctly with carry", () => {
+    expect(
+      formatTokenAmount("123456789012345678901234567890.999", "LEARN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    ).toBe("123,456,789,012,345,678,901,234,567,891.00 LEARN");
+  });
+
+  it("returns an empty string for invalid input and respects token code", () => {
+    expect(formatTokenAmount("abc")).toBe("");
+    expect(formatTokenAmount("100000000000000000000", "")).toBe(
+      "100,000,000,000,000,000,000"
+    );
   });
 });
