@@ -28,66 +28,63 @@ interface RewardsCache {
 }
 
 const rewardsCache = new Map<string, RewardsCache>();
-const inFlight = new Map<string, Promise<void>>();
+const inFlight = new Map<string, Promise<RewardsCache>>();
 
-async function loadRewards(
+function loadRewards(
   jwt: string,
   signal?: AbortSignal,
   historyParams?: RewardHistoryParams
-): Promise<void> {
+): Promise<RewardsCache> {
   const cached = rewardsCache.get(jwt);
   if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS && !historyParams)
-    return;
+    return Promise.resolve(cached);
 
-  const cacheKey = historyParams
-    ? `${jwt}:${JSON.stringify(historyParams)}`
-    : jwt;
-  if (historyParams) {
-    const existing = inFlight.get(cacheKey);
-    if (existing) {
-      await existing;
-      return;
-    }
-  } else {
-    const existing = inFlight.get(jwt);
-    if (existing) {
-      await existing;
-      return;
-    }
-  }
+  const cacheKey = historyParams ? JSON.stringify([jwt, historyParams]) : jwt;
+  const existing = inFlight.get(cacheKey);
+  if (existing && !signal) return existing;
 
-  const request = loadFromApi(jwt, signal, historyParams).finally(() => {
-    inFlight.delete(
-      historyParams ? `${jwt}:${JSON.stringify(historyParams)}` : jwt
-    );
-  });
-  inFlight.set(
-    historyParams ? `${jwt}:${JSON.stringify(historyParams)}` : jwt,
-    request
-  );
-  await request;
-}
-
-async function loadFromApi(
-  jwt: string,
-  signal?: AbortSignal,
-  historyParams?: RewardHistoryParams
-): Promise<void> {
-  const [bal, hist, claim] = await Promise.all([
+  const request = Promise.all([
     getTokenBalances(jwt, signal),
     getRewardHistory(historyParams, jwt, signal),
     getClaimables(jwt, signal),
-  ]);
-  rewardsCache.set(jwt, {
-    balances: bal,
-    history: hist,
-    claimables: claim,
-    fetchedAt: Date.now(),
-  });
+  ])
+    .then(([balances, history, claimables]) => {
+      const snapshot = { balances, history, claimables, fetchedAt: Date.now() };
+      if (!historyParams && inFlight.get(cacheKey) === request) {
+        rewardsCache.set(jwt, snapshot);
+      }
+      return snapshot;
+    })
+    .finally(() => {
+      if (inFlight.get(cacheKey) === request) inFlight.delete(cacheKey);
+    });
+  inFlight.set(cacheKey, request);
+  return request;
 }
 
-function invalidateCache(jwt: string) {
-  rewardsCache.delete(jwt);
+function isNewestUnfilteredPage(params?: RewardHistoryParams): boolean {
+  return (
+    (params?.page ?? 1) === 1 &&
+    params?.sortOrder !== "asc" &&
+    !params?.startDate &&
+    !params?.endDate
+  );
+}
+
+function withRecentClaims(
+  page: PaginatedResponse<RewardClaim>,
+  recentClaims: RewardClaim[]
+): PaginatedResponse<RewardClaim> {
+  const ids = new Set(page.data.map(({ id }) => id));
+  const missing = recentClaims.filter(({ id }) => !ids.has(id));
+  if (!missing.length) return page;
+  const total = page.total + missing.length;
+  return {
+    ...page,
+    data: [...missing, ...page.data].slice(0, page.pageSize),
+    total,
+    hasMore: page.hasMore || total > page.pageSize,
+  };
 }
 
 export function useRewards(options?: { enabled?: boolean }) {
@@ -111,6 +108,9 @@ export function useRewards(options?: { enabled?: boolean }) {
   const [claiming, setClaiming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const fetchVersion = useRef(0);
+  const shownHistoryParams = useRef<RewardHistoryParams>();
+  const recentClaims = useRef<{ token: string; claims: RewardClaim[] }>();
 
   const fetchAll = useCallback(async (historyParams?: RewardHistoryParams) => {
     const token = jwtRef.current;
@@ -118,22 +118,36 @@ export function useRewards(options?: { enabled?: boolean }) {
       setFetched(true);
       return;
     }
+    abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    const version = ++fetchVersion.current;
+    const isCurrent = () =>
+      jwtRef.current === token && fetchVersion.current === version;
     try {
-      await loadRewards(token, controller.signal, historyParams);
-      const cached = rewardsCache.get(token);
-      if (cached) {
-        setBalances(cached.balances);
-        setHistory(cached.history);
-        setClaimables(cached.claimables);
+      const snapshot = await loadRewards(
+        token,
+        controller.signal,
+        historyParams
+      );
+      if (!isCurrent()) return;
+      shownHistoryParams.current = historyParams;
+      const recent = recentClaims.current;
+      if (isNewestUnfilteredPage(historyParams) && recent?.token === token) {
+        const ids = new Set(snapshot.history.data.map(({ id }) => id));
+        recent.claims = recent.claims.filter(({ id }) => !ids.has(id));
+        setHistory(withRecentClaims(snapshot.history, recent.claims));
+      } else {
+        setHistory(snapshot.history);
       }
+      setBalances(snapshot.balances);
+      setClaimables(snapshot.claimables);
       setError(null);
     } catch (e) {
-      if (isAbortError(e)) return;
+      if (!isCurrent() || isAbortError(e)) return;
       setError(e instanceof Error ? e.message : "Failed to fetch rewards");
     } finally {
-      setFetched(true);
+      if (isCurrent()) setFetched(true);
     }
   }, []);
 
@@ -143,28 +157,55 @@ export function useRewards(options?: { enabled?: boolean }) {
     setClaiming(true);
     setError(null);
     try {
-      const result = await claimReward(claimableId, token);
-      invalidateCache(token);
-      setHistory((prev) => ({
-        ...prev,
-        data: [result, ...prev.data],
-        total: prev.total + 1,
-      }));
-      // Refresh balances and claimables
-      await loadRewards(token);
-      const cached = rewardsCache.get(token);
-      if (cached) {
-        setBalances(cached.balances);
-        setClaimables(cached.claimables);
+      let result: RewardClaim;
+      try {
+        result = await claimReward(claimableId, token);
+      } catch (err) {
+        if (jwtRef.current === token) {
+          setError(
+            err instanceof Error ? err.message : "Failed to claim reward"
+          );
+        }
+        throw err;
+      }
+      rewardsCache.delete(token);
+      inFlight.delete(token);
+      if (jwtRef.current !== token) return result;
+
+      // Ignore a view refresh that began before the successful claim.
+      const version = ++fetchVersion.current;
+      abortRef.current?.abort();
+      const recent = recentClaims.current;
+      const priorClaims = recent?.token === token ? recent.claims : [];
+      recentClaims.current = {
+        token,
+        claims: [result, ...priorClaims.filter(({ id }) => id !== result.id)],
+      };
+      if (isNewestUnfilteredPage(shownHistoryParams.current)) {
+        setHistory((prev) => withRecentClaims(prev, [result]));
+      }
+      setClaimables((prev) => prev.filter(({ id }) => id !== claimableId));
+      setFetched(true);
+
+      // A refresh failure must not turn an accepted claim into a failed claim.
+      try {
+        const snapshot = await loadRewards(token);
+        if (jwtRef.current === token && fetchVersion.current === version) {
+          setBalances(snapshot.balances);
+          setClaimables(
+            snapshot.claimables.filter(({ id }) => id !== claimableId)
+          );
+        }
+      } catch (err) {
+        if (jwtRef.current === token && fetchVersion.current === version) {
+          setError(
+            err instanceof Error ? err.message : "Failed to refresh rewards"
+          );
+        }
       }
       return result;
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Failed to claim reward";
-      setError(message);
-      throw err;
     } finally {
-      setClaiming(false);
+      if (jwtRef.current === token) setClaiming(false);
     }
   }, []);
 
