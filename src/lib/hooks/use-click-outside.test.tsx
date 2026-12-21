@@ -4,20 +4,51 @@ import { useClickOutside } from "./use-click-outside";
 import { createRef } from "react";
 
 describe("useClickOutside", () => {
-  it("should call handler when clicking outside ref", () => {
+  it("calls the handler for an outside mousedown", () => {
     const handler = vi.fn();
     const ref = createRef<HTMLDivElement>();
-    ref.current = document.createElement("div");
+    const insideElement = document.createElement("div");
+    document.body.appendChild(insideElement);
+    ref.current = insideElement;
 
-    renderHook(() => useClickOutside(ref, handler));
+    const { unmount } = renderHook(() => useClickOutside(ref, handler));
+    document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
 
-    const outsideElement = document.createElement("div");
-    const event = new MouseEvent("mousedown", { bubbles: true });
-    outsideElement.dispatchEvent(event);
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0]?.[0]).toBeInstanceOf(MouseEvent);
+    unmount();
+    insideElement.remove();
+  });
 
-    // Since we can't easily test actual DOM events in this environment,
-    // we'll just verify the hook doesn't throw
-    expect(() => renderHook(() => useClickOutside(ref, handler))).not.toThrow();
+  it("calls the handler for an outside touchstart", () => {
+    const handler = vi.fn();
+    const ref = createRef<HTMLDivElement>();
+    const insideElement = document.createElement("div");
+    document.body.appendChild(insideElement);
+    ref.current = insideElement;
+
+    const { unmount } = renderHook(() => useClickOutside(ref, handler));
+    document.body.dispatchEvent(new Event("touchstart", { bubbles: true }));
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    unmount();
+    insideElement.remove();
+  });
+
+  it("does not double-fire for the mousedown following a touchstart", () => {
+    const handler = vi.fn();
+    const ref = createRef<HTMLDivElement>();
+    const insideElement = document.createElement("div");
+    document.body.appendChild(insideElement);
+    ref.current = insideElement;
+
+    const { unmount } = renderHook(() => useClickOutside(ref, handler));
+    document.body.dispatchEvent(new Event("touchstart", { bubbles: true }));
+    document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    unmount();
+    insideElement.remove();
   });
 
   it("should handle array of refs", () => {
