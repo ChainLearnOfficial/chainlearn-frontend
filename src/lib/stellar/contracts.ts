@@ -128,8 +128,11 @@ export async function verifyCredentialOnChain(
     return { valid: false };
   }
   const record = decoded as Record<string, unknown>;
+  // Fail closed: only explicit valid: true is treated as verified
+  const valid =
+    typeof record.valid === "boolean" && record.valid === true;
   return {
-    valid: Boolean(record.valid ?? true),
+    valid,
     owner: typeof record.owner === "string" ? record.owner : undefined,
     issuedAt:
       typeof record.issued_at === "number" ? record.issued_at : undefined,

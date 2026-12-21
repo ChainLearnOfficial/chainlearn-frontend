@@ -224,6 +224,7 @@ export function useCourses(options?: { enabled?: boolean }) {
         setFetched(true);
       } catch (err) {
         if (isAbortError(err)) return;
+        // Only set fetched to true on actual errors, not aborts
         setFetched(true);
         setError(
           err instanceof Error ? err.message : "Failed to fetch courses"
@@ -499,7 +500,7 @@ export function useRecommendedCourses(options?: { enabled?: boolean }) {
     if (!enabled) return;
     if (fetched) return;
     if (!jwt) {
-      setFetched(true);
+      // Don't latch fetched when jwt isn't available yet — wait for auth rehydration
       return;
     }
     const controller = new AbortController();

@@ -41,12 +41,16 @@ function loadRewards(
 
   const cacheKey = historyParams ? JSON.stringify([jwt, historyParams]) : jwt;
   const existing = inFlight.get(cacheKey);
+
+  // #683: Don't join an existing request if the caller's signal is different
+  // (e.g., tab switch caused an abort). Start a fresh request instead.
   if (existing && !signal) return existing;
 
+  const controller = new AbortController();
   const request = Promise.all([
-    getTokenBalances(jwt, signal),
-    getRewardHistory(historyParams, jwt, signal),
-    getClaimables(jwt, signal),
+    getTokenBalances(jwt, controller.signal),
+    getRewardHistory(historyParams, jwt, controller.signal),
+    getClaimables(jwt, controller.signal),
   ])
     .then(([balances, history, claimables]) => {
       const snapshot = { balances, history, claimables, fetchedAt: Date.now() };
@@ -58,6 +62,12 @@ function loadRewards(
     .finally(() => {
       if (inFlight.get(cacheKey) === request) inFlight.delete(cacheKey);
     });
+
+  // Link the external signal to our controller so the request can be aborted
+  if (signal) {
+    signal.addEventListener("abort", () => controller.abort(), { once: true });
+  }
+
   inFlight.set(cacheKey, request);
   return request;
 }
@@ -115,7 +125,7 @@ export function useRewards(options?: { enabled?: boolean }) {
   const fetchAll = useCallback(async (historyParams?: RewardHistoryParams) => {
     const token = jwtRef.current;
     if (!token) {
-      setFetched(true);
+      // Don't latch fetched when jwt isn't available yet — wait for auth rehydration
       return;
     }
     abortRef.current?.abort();
@@ -147,7 +157,8 @@ export function useRewards(options?: { enabled?: boolean }) {
       if (!isCurrent() || isAbortError(e)) return;
       setError(e instanceof Error ? e.message : "Failed to fetch rewards");
     } finally {
-      if (isCurrent()) setFetched(true);
+      // Only set fetched after successful completion, not on abort
+      if (isCurrent() && !isAbortError(e)) setFetched(true);
     }
   }, []);
 

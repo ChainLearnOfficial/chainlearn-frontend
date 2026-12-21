@@ -134,6 +134,9 @@ export async function buildContractInvokeTx({
   return preparedTransaction.toXDR();
 }
 
+const POLL_INTERVAL_MS = 2000;
+const POLL_TIMEOUT_MS = 60_000;
+
 /** Sign an XDR transaction with the selected wallet and submit it to Stellar RPC. */
 export async function signAndSubmit(
   txXdr: string,
@@ -141,13 +144,12 @@ export async function signAndSubmit(
   providerId: WalletProviderId = getSelectedWalletId()
 ): Promise<TransactionResult> {
   const passphrase = getNetworkPassphrase(network);
+  const server = new rpc.Server(getRpcUrl(network));
 
   try {
     const signedXdr = await signWalletTransaction(txXdr, network, providerId);
     const signedTransaction = TransactionBuilder.fromXDR(signedXdr, passphrase);
-    const response = await new rpc.Server(getRpcUrl(network)).sendTransaction(
-      signedTransaction
-    );
+    const response = await server.sendTransaction(signedTransaction);
 
     if (response.status !== "PENDING" && response.status !== "DUPLICATE") {
       return {
@@ -168,9 +170,39 @@ export async function signAndSubmit(
       };
     }
 
+    // Poll for transaction confirmation
+    const startTime = Date.now();
+    while (Date.now() - startTime < POLL_TIMEOUT_MS) {
+      await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+
+      try {
+        const tx = await server.getTransaction(response.hash);
+        if (tx.status === "SUCCESS") {
+          return {
+            hash: response.hash,
+            success: true,
+          };
+        }
+        if (tx.status === "FAILED") {
+          return {
+            hash: response.hash,
+            success: false,
+            error:
+              tx.resultXdr ||
+              "Transaction failed during confirmation (check stellar.executableInstructions[0] for contract error)",
+          };
+        }
+        // Transaction still pending, continue polling
+      } catch {
+        // getTransaction may throw on pending transactions, continue polling
+      }
+    }
+
+    // Timeout reached
     return {
       hash: response.hash,
-      success: true,
+      success: false,
+      error: "Transaction timed out while waiting for confirmation",
     };
   } catch (err) {
     return {

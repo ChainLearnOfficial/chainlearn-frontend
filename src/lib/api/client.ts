@@ -113,6 +113,12 @@ type InFlightEntry = {
 
 const inFlightGets = new Map<string, InFlightEntry>();
 
+/**
+ * Epoch counter bumped on invalidateCache(). Used to detect stale responses
+ * from requests that started before cache invalidation (#682).
+ */
+let cacheEpoch = 0;
+
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -465,6 +471,9 @@ class ApiClient {
 
   private invalidateCache(): void {
     responseCache.clear();
+    // Bump epoch to invalidate any in-flight GETs that started before
+    // this mutation. Their responses will be ignored on return (#682).
+    cacheEpoch++;
     // Stop new callers from joining requests that started before this
     // mutation; those already in flight still resolve for their awaiters.
     inFlightGets.clear();
@@ -505,6 +514,16 @@ class ApiClient {
     }
 
     let entry = inFlightGets.get(key);
+
+    // #682: Refuse to join entries whose controller is already aborted.
+    // Start a fresh request instead.
+    if (entry?.controller.signal.aborted) {
+      entry = undefined;
+    }
+
+    // Capture the epoch at request start to detect stale responses (#682).
+    const requestEpoch = cacheEpoch;
+
     if (!entry) {
       const controller = new AbortController();
       const created: InFlightEntry = {
@@ -518,7 +537,8 @@ class ApiClient {
           false,
           controller.signal,
           options?.timeout,
-          options?.ttl
+          options?.ttl,
+          requestEpoch
         ),
       };
       const settle = () => {
@@ -556,7 +576,8 @@ class ApiClient {
     bypassCache: boolean,
     signal?: AbortSignal,
     timeout?: number,
-    ttl?: number
+    ttl?: number,
+    requestEpoch?: number
   ): Promise<ApiResponse<T | null>> {
     try {
       const response = await this.fetchWithRetry(
@@ -569,6 +590,11 @@ class ApiClient {
       // #314: run response interceptors (onResponse -> handleResponse -> onSuccess)
       const data = await this.processResponse<T>(response);
       if (!bypassCache) {
+        // #682: Skip caching if the epoch changed since request start
+        // (cache was invalidated while this request was in flight).
+        if (requestEpoch !== undefined && requestEpoch !== cacheEpoch) {
+          return data;
+        }
         // Issue #312: honour a caller-supplied TTL so pages that want a
         // longer or shorter cache window than the default can opt in.
         this.setCached(key, data, ttl);

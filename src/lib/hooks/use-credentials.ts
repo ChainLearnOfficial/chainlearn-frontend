@@ -23,7 +23,7 @@ export function useCredentials(options?: { enabled?: boolean }) {
 
   const fetchCredentials = useCallback(async () => {
     if (!jwt) {
-      setFetched(true);
+      // Don't latch fetched when jwt isn't available yet — wait for auth rehydration
       return;
     }
     const controller = new AbortController();
