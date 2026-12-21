@@ -39,21 +39,7 @@ export function useSessions() {
     } catch (err) {
       if (isAbortError(err)) return;
 
-      // Fallback to current session if endpoint is not available
-      const fallbackSession: UserSession = {
-        id: "current-session",
-        device: "Current Device",
-        browser:
-          typeof navigator !== "undefined"
-            ? navigator.userAgent.split(" ")[0]
-            : "Browser",
-        os: "Web",
-        lastActive: "Just now",
-        createdAt: new Date().toISOString(),
-        isCurrent: true,
-      };
-
-      setSessions([fallbackSession]);
+      setSessions([]);
       setError(err instanceof Error ? err.message : "Failed to fetch sessions");
     } finally {
       setLoading(false);

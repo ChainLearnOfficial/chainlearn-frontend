@@ -310,11 +310,21 @@ class ApiClient {
   }
 
   /**
+   * Returns true if the HTTP status code is a transient 5xx error that should be retried.
+   * Only 502 (Bad Gateway), 503 (Service Unavailable), and 504 (Gateway Timeout) are transient.
+   * 501 (Not Implemented) and 505 (HTTP Version Not Supported) are not transient.
+   */
+  private isRetryableStatus(status: number): boolean {
+    return status === 502 || status === 503 || status === 504;
+  }
+
+  /**
    * fetchWithRetry with AbortController support (#315).
    * - Creates internal AbortController for timeout
    * - Links external signal to abort internal controller
    * - External abort throws AbortError immediately, no retry
    * - Timeout abort throws AbortError
+   * - Only retries transient 5xx errors (502, 503, 504)
    */
   private async fetchWithRetry(
     url: string,
@@ -339,7 +349,7 @@ class ApiClient {
           signal: controller.signal,
         });
 
-        if (response.status < 500 || attempt >= retries) {
+        if (!this.isRetryableStatus(response.status) || attempt >= retries) {
           return response;
         }
 
