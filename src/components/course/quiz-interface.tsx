@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,37 +29,50 @@ export function QuizInterface({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  // #499 â€” Quiz time limit enforcement
-  const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
-  const [timeExpired, setTimeExpired] = useState(false);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const submittedRef = useRef(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
-  const questions = quiz.questions;
-  const question = questions[currentIndex];
-  const isLastQuestion = currentIndex === questions.length - 1;
-  const answeredCount = Object.keys(answers).length;
-  const allAnswered = answeredCount === questions.length;
-  const progressPercent = Math.round(
-    ((currentIndex + 1) / questions.length) * 100
+  /**
+   * Shared submit path for manual and time-limit submissions.
+   *
+   * submittedRef is set here, synchronously before any await, so a manual
+   * click and the auto-submit effect cannot both fire onSubmit (#684). It is
+   * re-armed on failure so the learner can retry.
+   */
+  const runSubmit = useCallback(
+    async (autoSubmitted: boolean) => {
+      if (submitting || submittedRef.current) return;
+      submittedRef.current = true;
+      setSubmitting(true);
+      setSubmitError(null);
+      try {
+        const result = await onSubmit(answers);
+        setAttempt(result);
+      } catch (err) {
+        setSubmitError(
+          autoSubmitted
+            ? "Time expired and the automatic submission failed. Submit again."
+            : err instanceof Error
+              ? err.message
+              : "Submission failed. Please try again."
+        );
+        submittedRef.current = false;
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [answers, onSubmit, submitting]
   );
 
-  // #499 â€” Start timer when quiz has a time limit
+  // #499/#684 - Run the countdown while the quiz has a time limit.
   useEffect(() => {
-    if (!quiz.timeLimitMinutes || attempt) return;
+    if (!quiz.timeLimitMinutes || attempt || timeExpired) return;
 
     const totalSeconds = quiz.timeLimitMinutes * 60;
     setTimeRemaining(totalSeconds);
 
     timerRef.current = setInterval(() => {
       setTimeRemaining((prev) => {
-        if (prev === null || prev <= 1) {
-          // Time expired - auto-submit
-          if (!submittedRef.current) {
-            submittedRef.current = true;
-            setTimeExpired(true);
-          }
+        if (prev === null || prev <= 0) return prev;
+        if (prev <= 1) {
+          if (timerRef.current) clearInterval(timerRef.current);
           return 0;
         }
         return prev - 1;
@@ -69,18 +82,19 @@ export function QuizInterface({
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [quiz.timeLimitMinutes, attempt]);
+  }, [quiz.timeLimitMinutes, attempt, timeExpired]);
 
-  // #499 â€” Auto-submit when time expires
+  // Flip the expired flag when the countdown bottoms out. Submission
+  // bookkeeping lives only in the submit path (#684).
   useEffect(() => {
-    if (timeExpired && !submittedRef.current && !attempt) {
-      submittedRef.current = true;
-      // Auto-submit with whatever answers we have
-      onSubmit(answers)
-        .then(setAttempt)
-        .catch(() => {});
-    }
-  }, [timeExpired, answers, onSubmit, attempt]);
+    if (timeRemaining === 0 && !timeExpired) setTimeExpired(true);
+  }, [timeRemaining, timeExpired]);
+
+  // #499/#684 - Auto-submit with whatever answers exist when time expires.
+  useEffect(() => {
+    if (!timeExpired || submittedRef.current || attempt || submitting) return;
+    void runSubmit(true);
+  }, [timeExpired, attempt, submitting, runSubmit]);
 
   // #499 â€” Format time as MM:SS
   const formatTime = (seconds: number): string => {
@@ -124,21 +138,8 @@ export function QuizInterface({
     radios?.[nextIndex]?.focus();
   };
 
-  const handleSubmit = async () => {
-    setSubmitting(true);
-    setSubmitError(null);
-    try {
-      const result = await onSubmit(answers);
-      setAttempt(result);
-    } catch (err) {
-      setSubmitError(
-        err instanceof Error
-          ? err.message
-          : "Submission failed. Please try again."
-      );
-    } finally {
-      setSubmitting(false);
-    }
+  const handleSubmit = () => {
+    void runSubmit(false);
   };
 
   const handleRetry = () => {
@@ -146,6 +147,12 @@ export function QuizInterface({
     setAttempt(null);
     setCurrentIndex(0);
     setSubmitError(null);
+    // Re-arm the timer and the auto-submit path (#684).
+    submittedRef.current = false;
+    setTimeExpired(false);
+    setTimeRemaining(
+      quiz.timeLimitMinutes ? quiz.timeLimitMinutes * 60 : null
+    );
     // Delegate to parent if provided (remounts via key); otherwise local reset suffices.
     onRetry?.();
   };
@@ -272,6 +279,7 @@ export function QuizInterface({
                 }
                 onKeyDown={(event) => handleOptionKeyDown(event, optionIndex)}
                 onClick={() => selectOption(question.id, option.id)}
+              disabled={timeExpired || submitting}
                 className={cn(
                   "w-full text-left rounded-lg border px-4 py-3 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
                   isSelected
@@ -297,7 +305,7 @@ export function QuizInterface({
           <Button
             variant="ghost"
             onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-            disabled={currentIndex === 0}
+            disabled={currentIndex === 0 || timeExpired}
             className="gap-1"
             aria-label="Previous question"
           >
@@ -308,7 +316,7 @@ export function QuizInterface({
           {isLastQuestion ? (
             <Button
               onClick={handleSubmit}
-              disabled={!allAnswered || submitting}
+              disabled={submitting || (!allAnswered && !timeExpired)}
               className="gap-1 min-w-[120px]"
               aria-label={
                 allAnswered ? "Submit quiz" : "Answer all questions to submit"
@@ -329,7 +337,7 @@ export function QuizInterface({
           ) : (
             <Button
               onClick={() => setCurrentIndex((i) => i + 1)}
-              disabled={!answers[question.id]}
+              disabled={!answers[question.id] || timeExpired}
               className="gap-1"
               aria-label="Next question"
             >

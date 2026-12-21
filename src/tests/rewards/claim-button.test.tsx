@@ -1,15 +1,37 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ClaimButton } from "@/components/rewards/claim-button";
+import type { RewardClaim } from "@/types/stellar";
+
+function claimWithStatus(status: RewardClaim["status"]): RewardClaim {
+  return {
+    id: "claim-1",
+    txHash: "tx-1",
+    amount: "50",
+    tokenCode: "LEARN",
+    claimedAt: "2026-01-01T00:00:00Z",
+    status,
+  };
+}
+
+/** Click "Claim … LEARN", then confirm inside the dialog. */
+async function confirmClaim(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: /Claim 50 LEARN/i }));
+  await user.click(screen.getByRole("button", { name: /Confirm Claim/i }));
+}
 
 describe("ClaimButton", () => {
   const defaultProps = {
     claimableId: "claim-1",
     amount: "50",
     sourceTitle: "Intro to Stellar",
-    onClaim: vi.fn().mockResolvedValue(undefined),
+    onClaim: vi.fn().mockResolvedValue(claimWithStatus("confirmed")),
   };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
 
   it("renders claim button with amount", () => {
     render(<ClaimButton {...defaultProps} />);
@@ -19,45 +41,81 @@ describe("ClaimButton", () => {
   });
 
   it("shows loading state while claiming", async () => {
-    let resolve: () => void;
-    const slowClaim = () =>
-      new Promise<void>((res) => {
-        resolve = res;
-      });
-
+    const user = userEvent.setup();
+    const slowClaim = vi.fn(
+      () =>
+        new Promise<RewardClaim>(() => {
+          /* never resolves */
+        })
+    );
     render(<ClaimButton {...defaultProps} onClaim={slowClaim} />);
-    await userEvent.click(screen.getByRole("button"));
+    await confirmClaim(user);
     expect(screen.getByText(/Claiming/i)).toBeInTheDocument();
-    resolve!();
+    expect(screen.getByText("Submitting transaction...")).toBeInTheDocument();
   });
 
-  it("shows Claimed! after successful claim", async () => {
+  it("shows Claimed! and disables after a confirmed claim", async () => {
+    const user = userEvent.setup();
     render(<ClaimButton {...defaultProps} />);
-    await userEvent.click(screen.getByRole("button"));
+    await confirmClaim(user);
     await waitFor(() =>
       expect(screen.getByText("Claimed!")).toBeInTheDocument()
     );
-  });
-
-  it("button is disabled after claim", async () => {
-    render(<ClaimButton {...defaultProps} />);
-    await userEvent.click(screen.getByRole("button"));
     await waitFor(() => expect(screen.getByRole("button")).toBeDisabled());
   });
 
   it("calls onClaim with the correct claimableId", async () => {
-    const onClaim = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    const onClaim = vi
+      .fn()
+      .mockResolvedValue(claimWithStatus("confirmed"));
     render(<ClaimButton {...defaultProps} onClaim={onClaim} />);
-    await userEvent.click(screen.getByRole("button"));
+    await confirmClaim(user);
     await waitFor(() => expect(onClaim).toHaveBeenCalledWith("claim-1"));
   });
 
-  it("stays claimable when onClaim rejects", async () => {
+  it("locks to a Pending button when the claim resolves pending", async () => {
+    const user = userEvent.setup();
+    const onClaim = vi.fn().mockResolvedValue(claimWithStatus("pending"));
+    render(<ClaimButton {...defaultProps} onClaim={onClaim} />);
+    await confirmClaim(user);
+    await waitFor(() =>
+      expect(
+        screen.getByText("Claim submitted and pending confirmation.")
+      ).toBeInTheDocument()
+    );
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(screen.getByText("Pending")).toBeInTheDocument());
+    expect(screen.getByRole("button")).toBeDisabled();
+  });
+
+  it("stays claimable after a failed claim so it can be retried", async () => {
+    const user = userEvent.setup();
+    const onClaim = vi.fn().mockResolvedValue(claimWithStatus("failed"));
+    render(<ClaimButton {...defaultProps} onClaim={onClaim} />);
+    await confirmClaim(user);
+    await waitFor(() =>
+      expect(
+        screen.getByText("The claim failed on-chain. No tokens were sent.")
+      ).toBeInTheDocument()
+    );
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(
+      screen.getByRole("button", { name: /Claim 50 LEARN/i })
+    ).toBeInTheDocument();
+  });
+
+  it("stays claimable when onClaim rejects (transport error)", async () => {
+    const user = userEvent.setup();
     const onClaim = vi.fn().mockRejectedValue(new Error("tx failed"));
     render(<ClaimButton {...defaultProps} onClaim={onClaim} />);
-    await userEvent.click(screen.getByRole("button"));
+    await confirmClaim(user);
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: /Claim/i })).toBeInTheDocument()
+      expect(screen.getByText("tx failed")).toBeInTheDocument()
     );
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(
+      screen.getByRole("button", { name: /Claim 50 LEARN/i })
+    ).toBeInTheDocument();
   });
 });
