@@ -143,13 +143,26 @@ describe("NotificationBell", () => {
     expect(markAsRead).toHaveBeenCalledWith("n1");
   });
 
-  it("offers mark all read when there are unread notifications", async () => {
+  it("offers mark all read as a menuitem when there are unread notifications", async () => {
     const user = userEvent.setup();
     render(<NotificationBell />);
     await user.click(screen.getByRole("button", { name: /notifications/i }));
-    await user.click(
-      await screen.findByRole("button", { name: "Mark all notifications as read" })
-    );
+    const markAllItem = await screen.findByRole("menuitem", {
+      name: "Mark all notifications as read",
+    });
+    await user.click(markAllItem);
+    expect(markAllAsRead).toHaveBeenCalledTimes(1);
+  });
+
+  it("activates mark all read via keyboard navigation", async () => {
+    const user = userEvent.setup();
+    render(<NotificationBell />);
+    await user.click(screen.getByRole("button", { name: /notifications/i }));
+    const markAllItem = await screen.findByRole("menuitem", {
+      name: "Mark all notifications as read",
+    });
+    markAllItem.focus();
+    await user.keyboard("{Enter}");
     expect(markAllAsRead).toHaveBeenCalledTimes(1);
   });
 

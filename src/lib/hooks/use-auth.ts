@@ -182,6 +182,7 @@ export function useAuth() {
         setWalletError(walletErr);
         setError(walletErr.message);
       }
+      setConnectionStage("idle");
       throw err;
     } finally {
       setIsConnecting(false);
@@ -191,6 +192,7 @@ export function useAuth() {
   const disconnect = useCallback(() => {
     storeDisconnect();
     setWalletError(null);
+    setConnectionStage("idle");
   }, [storeDisconnect]);
 
   const dismissError = useCallback(() => {

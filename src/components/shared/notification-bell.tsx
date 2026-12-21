@@ -83,15 +83,17 @@ export function NotificationBell() {
             Notifications
           </DropdownMenuLabel>
           {unreadCount > 0 && (
-            <button
-              type="button"
-              onClick={markAllAsRead}
+            <DropdownMenuItem
+              onSelect={(e) => {
+                e.preventDefault();
+                markAllAsRead();
+              }}
               aria-label="Mark all notifications as read"
-              className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
+              className="flex cursor-pointer items-center gap-1 px-2 py-1 text-xs font-medium text-primary-600 focus:text-primary-700 dark:text-primary-400 dark:focus:text-primary-300"
             >
               <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Mark all read
-            </button>
+            </DropdownMenuItem>
           )}
         </div>
         <DropdownMenuSeparator />
@@ -120,13 +122,15 @@ export function NotificationBell() {
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 Check your connection and try again.
               </p>
-              <button
-                type="button"
-                onClick={refetch}
-                className="mt-3 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                  refetch();
+                }}
+                className="mt-3 cursor-pointer justify-center text-xs font-medium text-primary-600 focus:text-primary-700 dark:text-primary-400 dark:focus:text-primary-300"
               >
                 Try again
-              </button>
+              </DropdownMenuItem>
             </div>
           ) : notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-4 py-10 text-center">

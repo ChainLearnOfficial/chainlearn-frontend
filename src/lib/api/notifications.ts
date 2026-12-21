@@ -1,4 +1,5 @@
 import { apiClient, requireApiData } from "./client";
+import { encodePathParam } from "./path";
 import { getValidToken } from "./auth";
 import type { AppNotification } from "@/types/notification";
 

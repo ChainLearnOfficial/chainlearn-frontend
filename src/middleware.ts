@@ -64,12 +64,6 @@ function isSafeRedirectPath(redirect: string | null): redirect is string {
   return true;
 }
 
-/**
- * Decode JWT payload and check expiry (#495).
- * Uses atob() for base64 decoding — works in Edge runtime.
- * Malformed tokens are treated as expired.
- */
-function isJwtExpired(token: string): boolean {
 /** Validate JWT structure and expiry; signature verification remains server-side. */
 function isValidSessionToken(token: string): boolean {
   try {

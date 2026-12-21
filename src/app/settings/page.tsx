@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/hooks/use-auth";
+import { useRequireAuth } from "@/lib/hooks/use-require-auth";
 import { Loader2 } from "lucide-react";
 import { ProfileForm } from "./profile-form";
 import { SessionManager } from "./session-manager";
@@ -49,12 +50,9 @@ const PACE_OPTIONS = [
 
 export default function SettingsPage() {
   const { jwt, isAuthenticated, walletAddress } = useAuth();
+  const { ready } = useRequireAuth();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!isAuthenticated || !jwt) router.push("/connect");
-  }, [jwt, isAuthenticated, router]);
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
@@ -101,6 +99,7 @@ export default function SettingsPage() {
   );
 
   useEffect(() => {
+    if (!ready) return;
     if (!isAuthenticated || !jwt) {
       router.push("/connect");
       return;
@@ -120,7 +119,7 @@ export default function SettingsPage() {
         addToast("Failed to load profile", "error");
       })
       .finally(() => setLoading(false));
-  }, [jwt, isAuthenticated, router, addToast]);
+  }, [ready, jwt, isAuthenticated, router, addToast]);
 
   const handleSave = async () => {
     if (!jwt) return;
