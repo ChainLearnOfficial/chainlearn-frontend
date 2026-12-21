@@ -378,6 +378,16 @@ export function useInfiniteCourses(filters: {
     [category, difficulty]
   );
 
+  const hasMoreRef = useRef(hasMore);
+  const loadingMoreRef = useRef(loadingMore);
+  const loadingRef = useRef(loading);
+  const pageRef = useRef(page);
+
+  hasMoreRef.current = hasMore;
+  loadingMoreRef.current = loadingMore;
+  loadingRef.current = loading;
+  pageRef.current = page;
+
   // Reset and refetch from the first page whenever filters change.
   useEffect(() => {
     load(1, true);
@@ -385,9 +395,10 @@ export function useInfiniteCourses(filters: {
   }, [load]);
 
   const loadMore = useCallback(() => {
-    if (!hasMore || loadingMore || loading) return;
-    load(page + 1, false);
-  }, [hasMore, loadingMore, loading, page, load]);
+    if (!hasMoreRef.current || loadingMoreRef.current || loadingRef.current)
+      return;
+    load(pageRef.current + 1, false);
+  }, [load]);
 
   return { courses, hasMore, loading, loadingMore, error, loadMore, total };
 }
