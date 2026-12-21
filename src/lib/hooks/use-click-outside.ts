@@ -6,20 +6,23 @@ import type { RefObject } from "react";
 type ClickOutsideRef = RefObject<HTMLElement | null>;
 
 /**
- * Trigger a callback when a click occurs outside the given ref(s) (#289).
+ * Trigger a callback when an interaction occurs outside the given ref(s) (#289).
  *
- * Accepts a single ref or an array of refs (e.g. a dropdown trigger and its
- * menu), listens on `mousedown`, and removes the listener on unmount.
+ * Supports mouse and touch input. A compatibility mousedown generated after
+ * touchstart is ignored so hybrid devices do not invoke the handler twice.
  */
 export function useClickOutside(
   refs: ClickOutsideRef | ClickOutsideRef[],
-  handler: (event: MouseEvent) => void
+  handler: (event: MouseEvent | TouchEvent) => void
 ) {
   useEffect(() => {
     const clickOutsideRefs = Array.isArray(refs) ? refs : [refs];
+    let lastTouchTime = Number.NEGATIVE_INFINITY;
 
-    const onMouseDown = (event: MouseEvent) => {
-      const target = event.target as Node;
+    const onOutsideInteraction = (event: MouseEvent | TouchEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+
       const isOutside = clickOutsideRefs.every(
         (ref) => !ref.current || !ref.current.contains(target)
       );
@@ -27,7 +30,24 @@ export function useClickOutside(
       if (isOutside) handler(event);
     };
 
+    const onTouchStart = (event: TouchEvent) => {
+      lastTouchTime = Date.now();
+      onOutsideInteraction(event);
+    };
+
+    const onMouseDown = (event: MouseEvent) => {
+      // Browsers may synthesize mousedown after touchstart. Do not report the
+      // same physical interaction twice on touch-capable/hybrid devices.
+      if (Date.now() - lastTouchTime < 750) return;
+      onOutsideInteraction(event);
+    };
+
     document.addEventListener("mousedown", onMouseDown);
-    return () => document.removeEventListener("mousedown", onMouseDown);
+    document.addEventListener("touchstart", onTouchStart, { passive: true });
+
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("touchstart", onTouchStart);
+    };
   }, [refs, handler]);
 }
