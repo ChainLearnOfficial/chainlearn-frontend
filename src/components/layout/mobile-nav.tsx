@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/store/auth-store";
 import { cn } from "@/lib/utils/cn";
 import { isNavLinkActive, navLinks } from "./nav-links";
-import { useState, useRef, useEffect } from "react";
+import { useRef, useEffect } from "react";
 import { Avatar, AvatarFallback, getInitials } from "@/components/ui/avatar";
 import { truncateAddress } from "@/lib/utils/format";
 
@@ -14,34 +14,43 @@ export function MobileNav() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const hasHydrated = useAuthStore((s) => s.hasHydrated);
   const walletAddress = useAuthStore((s) => s.walletAddress);
-  const [swipeStartX, setSwipeStartX] = useState(0);
-  const touchRef = useRef<HTMLDivElement>(null);
+  const swipeStartX = useRef<number | null>(null);
+  const touchRef = useRef<HTMLElement>(null);
+  const visible = hasHydrated && isAuthenticated;
 
   useEffect(() => {
     const handleTouchStart = (e: TouchEvent) => {
-      setSwipeStartX(e.touches[0].clientX);
+      swipeStartX.current = e.touches[0]?.clientX ?? null;
     };
 
     const handleTouchEnd = (e: TouchEvent) => {
-      const swipeEndX = e.changedTouches[0].clientX;
-      const diff = swipeEndX - swipeStartX;
-      if (Math.abs(diff) > 50 && diff > 0) {
+      const startX = swipeStartX.current;
+      const endX = e.changedTouches[0]?.clientX;
+      swipeStartX.current = null;
+      if (startX !== null && endX !== undefined && endX - startX > 50) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+    };
+
+    const handleTouchCancel = () => {
+      swipeStartX.current = null;
     };
 
     const nav = touchRef.current;
     if (nav) {
       nav.addEventListener("touchstart", handleTouchStart);
       nav.addEventListener("touchend", handleTouchEnd);
+      nav.addEventListener("touchcancel", handleTouchCancel);
       return () => {
         nav.removeEventListener("touchstart", handleTouchStart);
         nav.removeEventListener("touchend", handleTouchEnd);
+        nav.removeEventListener("touchcancel", handleTouchCancel);
+        handleTouchCancel();
       };
     }
-  }, [swipeStartX]);
+  }, [visible]);
 
-  if (!hasHydrated || !isAuthenticated) return null;
+  if (!visible) return null;
 
   return (
     <nav

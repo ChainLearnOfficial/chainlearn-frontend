@@ -86,6 +86,7 @@ export function NotificationBell() {
             <button
               type="button"
               onClick={markAllAsRead}
+              aria-label="Mark all notifications as read"
               className="flex items-center gap-1 text-xs font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
             >
               <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />

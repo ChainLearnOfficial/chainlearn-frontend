@@ -43,11 +43,12 @@ DropdownMenuSubTrigger.displayName =
 const DropdownMenuSubContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
->(({ className, ...props }, ref) => (
+>(({ className, collisionPadding = 8, ...props }, ref) => (
   <DropdownMenuPrimitive.SubContent
     ref={ref}
+    collisionPadding={collisionPadding}
     className={cn(
-      "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-white p-1 text-gray-700 shadow-lg data-[state=open]:animate-dialog-content-show data-[state=closed]:animate-dialog-content-hide",
+      "z-50 min-w-[min(8rem,calc(100vw-1rem))] max-w-[var(--radix-dropdown-menu-content-available-width,calc(100vw-1rem))] max-h-[var(--radix-dropdown-menu-content-available-height,calc(100dvh-1rem))] overflow-y-auto overscroll-contain [overflow-wrap:anywhere] rounded-md border bg-white p-1 text-gray-700 shadow-lg data-[state=open]:animate-dialog-content-show data-[state=closed]:animate-dialog-content-hide",
       className
     )}
     {...props}
@@ -59,13 +60,14 @@ DropdownMenuSubContent.displayName =
 const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => (
+>(({ className, collisionPadding = 8, sideOffset = 4, ...props }, ref) => (
   <DropdownMenuPrimitive.Portal>
     <DropdownMenuPrimitive.Content
       ref={ref}
+      collisionPadding={collisionPadding}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-md border bg-white p-1 text-gray-700 shadow-md dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200",
+        "z-50 min-w-[min(8rem,calc(100vw-1rem))] max-w-[var(--radix-dropdown-menu-content-available-width,calc(100vw-1rem))] max-h-[var(--radix-dropdown-menu-content-available-height,calc(100dvh-1rem))] overflow-y-auto overscroll-contain [overflow-wrap:anywhere] rounded-md border bg-white p-1 text-gray-700 shadow-md dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200",
         "data-[state=open]:animate-dialog-content-show data-[state=closed]:animate-dialog-content-hide",
         className
       )}

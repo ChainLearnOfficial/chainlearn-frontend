@@ -5,11 +5,17 @@ import { useCallback, useRef } from "react";
 interface SwipeHandlers {
   onSwipeLeft?: () => void;
   onSwipeRight?: () => void;
+  /** Minimum horizontal distance in pixels. Defaults to 50. */
+  threshold?: number;
 }
 
-const SWIPE_THRESHOLD = 50;
+const DEFAULT_SWIPE_THRESHOLD = 50;
 
-export function useSwipe({ onSwipeLeft, onSwipeRight }: SwipeHandlers) {
+export function useSwipe({
+  onSwipeLeft,
+  onSwipeRight,
+  threshold = DEFAULT_SWIPE_THRESHOLD,
+}: SwipeHandlers) {
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
 
@@ -28,7 +34,7 @@ export function useSwipe({ onSwipeLeft, onSwipeRight }: SwipeHandlers) {
       touchStartX.current = null;
       touchStartY.current = null;
 
-      if (Math.abs(deltaX) < SWIPE_THRESHOLD) return;
+      if (Math.abs(deltaX) < threshold) return;
       if (Math.abs(deltaY) > Math.abs(deltaX)) return;
 
       if (deltaX > 0) {
@@ -37,7 +43,7 @@ export function useSwipe({ onSwipeLeft, onSwipeRight }: SwipeHandlers) {
         onSwipeLeft?.();
       }
     },
-    [onSwipeLeft, onSwipeRight]
+    [onSwipeLeft, onSwipeRight, threshold]
   );
 
   return { handleTouchStart, handleTouchEnd };

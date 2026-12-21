@@ -20,11 +20,11 @@ describe("useSwipe", () => {
 
     const touchStartEvent = {
       touches: [{ clientX: 100, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     const touchEndEvent = {
       changedTouches: [{ clientX: 200, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     result.current.handleTouchStart(touchStartEvent);
     result.current.handleTouchEnd(touchEndEvent);
@@ -38,11 +38,11 @@ describe("useSwipe", () => {
 
     const touchStartEvent = {
       touches: [{ clientX: 200, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     const touchEndEvent = {
       changedTouches: [{ clientX: 100, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     result.current.handleTouchStart(touchStartEvent);
     result.current.handleTouchEnd(touchEndEvent);
@@ -59,11 +59,11 @@ describe("useSwipe", () => {
 
     const touchStartEvent = {
       touches: [{ clientX: 100, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     const touchEndEvent = {
       changedTouches: [{ clientX: 130, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     result.current.handleTouchStart(touchStartEvent);
     result.current.handleTouchEnd(touchEndEvent);
@@ -81,11 +81,11 @@ describe("useSwipe", () => {
 
     const touchStartEvent = {
       touches: [{ clientX: 100, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     const touchEndEvent = {
       changedTouches: [{ clientX: 100, clientY: 200 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     result.current.handleTouchStart(touchStartEvent);
     result.current.handleTouchEnd(touchEndEvent);
@@ -99,11 +99,11 @@ describe("useSwipe", () => {
 
     const touchStartEvent = {
       touches: [{ clientX: 100, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     const touchEndEvent = {
       changedTouches: [{ clientX: 200, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     expect(() => {
       result.current.handleTouchStart(touchStartEvent);
@@ -117,11 +117,11 @@ describe("useSwipe", () => {
 
     const touchStartEvent = {
       touches: [{ clientX: 100, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     const touchEndEvent = {
       changedTouches: [{ clientX: 200, clientY: 100 }],
-    } as React.TouchEvent;
+    } as unknown as React.TouchEvent;
 
     result.current.handleTouchStart(touchStartEvent);
     result.current.handleTouchEnd(touchEndEvent);
@@ -133,5 +133,40 @@ describe("useSwipe", () => {
     result.current.handleTouchEnd(touchEndEvent);
 
     expect(onSwipeRight).toHaveBeenCalledTimes(2);
+  });
+
+  it("uses the custom threshold and responds to a changed threshold", () => {
+    const onSwipeRight = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ threshold }) => useSwipe({ onSwipeRight, threshold }),
+      { initialProps: { threshold: 80 } }
+    );
+    function swipe(distance: number) {
+      result.current.handleTouchStart({
+        touches: [{ clientX: 100, clientY: 100 }],
+      } as unknown as React.TouchEvent);
+      result.current.handleTouchEnd({
+        changedTouches: [{ clientX: 100 + distance, clientY: 100 }],
+      } as unknown as React.TouchEvent);
+    }
+    swipe(79);
+    expect(onSwipeRight).not.toHaveBeenCalled();
+    swipe(80);
+    expect(onSwipeRight).toHaveBeenCalledTimes(1);
+    rerender({ threshold: 20 });
+    swipe(20);
+    expect(onSwipeRight).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps 50px as the default minimum", () => {
+    const onSwipeRight = vi.fn();
+    const { result } = renderHook(() => useSwipe({ onSwipeRight }));
+    result.current.handleTouchStart({
+      touches: [{ clientX: 100, clientY: 100 }],
+    } as unknown as React.TouchEvent);
+    result.current.handleTouchEnd({
+      changedTouches: [{ clientX: 150, clientY: 100 }],
+    } as unknown as React.TouchEvent);
+    expect(onSwipeRight).toHaveBeenCalledTimes(1);
   });
 });

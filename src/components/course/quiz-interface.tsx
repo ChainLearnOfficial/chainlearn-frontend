@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, XCircle, ChevronLeft, ChevronRight, Trophy, Clock, AlertTriangle, Loader2 } from "lucide-react";
-import type { Quiz, QuizAttempt, QuizQuestion } from "@/types/quiz";
+import type { KeyboardEvent } from "react";
+import type { Quiz, QuizAttempt } from "@/types/quiz";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ResultsScreen } from "@/components/course/results-screen";
 
@@ -90,6 +91,24 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
 
   const selectOption = (questionId: string, optionId: string) => {
     setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
+  };
+
+  const handleOptionKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    optionIndex: number
+  ) => {
+    const { key, currentTarget } = event;
+    if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(key)) return;
+
+    event.preventDefault();
+    const options = question.options;
+    const direction = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
+    const nextIndex = (optionIndex + direction + options.length) % options.length;
+    const radios = currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+      'button[role="radio"]'
+    );
+    selectOption(question.id, options[nextIndex].id);
+    radios?.[nextIndex]?.focus();
   };
 
   const handleSubmit = async () => {
@@ -221,13 +240,16 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
 
         {/* Answer options */}
         <div className="space-y-2" role="radiogroup" aria-label={question.text}>
-          {question.options.map((option) => {
+          {question.options.map((option, optionIndex) => {
             const isSelected = answers[question.id] === option.id;
             return (
               <button
                 key={option.id}
+                type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={isSelected || (!answers[question.id] && optionIndex === 0) ? 0 : -1}
+                onKeyDown={(event) => handleOptionKeyDown(event, optionIndex)}
                 onClick={() => selectOption(question.id, option.id)}
                 className={cn(
                   "w-full text-left rounded-lg border px-4 py-3 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",

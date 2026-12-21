@@ -6,13 +6,12 @@ import { cn } from "@/lib/utils/cn";
 
 export type AlertVariant = "default" | "destructive" | "warning" | "success";
 
+/** Compose the alert body with AlertTitle and AlertDescription children. */
 export interface AlertProps extends Omit<
   React.HTMLAttributes<HTMLDivElement>,
   "title"
 > {
   variant?: AlertVariant;
-  title?: React.ReactNode;
-  description?: React.ReactNode;
   action?: React.ReactNode;
   dismissible?: boolean;
   onDismiss?: () => void;
@@ -23,20 +22,6 @@ const variantStyles: Record<AlertVariant, string> = {
   destructive: "border-red-200 bg-red-50 text-red-900",
   warning: "border-amber-200 bg-amber-50 text-amber-900",
   success: "border-green-200 bg-green-50 text-green-900",
-};
-
-const titleStyles: Record<AlertVariant, string> = {
-  default: "text-primary-900",
-  destructive: "text-red-900",
-  warning: "text-amber-900",
-  success: "text-green-900",
-};
-
-const descriptionStyles: Record<AlertVariant, string> = {
-  default: "text-primary-700",
-  destructive: "text-red-700",
-  warning: "text-amber-700",
-  success: "text-green-700",
 };
 
 const dismissStyles: Record<AlertVariant, string> = {
@@ -51,8 +36,6 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     {
       className,
       variant = "default",
-      title,
-      description,
       action,
       dismissible = false,
       onDismiss,
@@ -85,26 +68,6 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
       >
         <div className="flex gap-3">
           <div className="min-w-0 flex-1 space-y-1">
-            {title && (
-              <h5
-                className={cn(
-                  "font-medium leading-none tracking-tight",
-                  titleStyles[variant]
-                )}
-              >
-                {title}
-              </h5>
-            )}
-            {description && (
-              <p
-                className={cn(
-                  "text-sm [&_p]:leading-relaxed",
-                  descriptionStyles[variant]
-                )}
-              >
-                {description}
-              </p>
-            )}
             {children}
             {action && <div className="pt-2">{action}</div>}
           </div>

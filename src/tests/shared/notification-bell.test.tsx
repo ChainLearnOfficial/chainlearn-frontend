@@ -2,11 +2,30 @@ import { beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NotificationBell } from "@/components/shared/notification-bell";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import type { ComponentProps } from "react";
 import type { AppNotification } from "@/types/notification";
 
-const { notificationsState } = vi.hoisted(() => ({
+const { notificationsState, providerRender } = vi.hoisted(() => ({
   notificationsState: { value: [] as AppNotification[] },
+  providerRender: vi.fn(),
 }));
+
+vi.mock("@/components/ui/tooltip", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/ui/tooltip")>();
+  return {
+    ...actual,
+    TooltipProvider: (props: ComponentProps<typeof actual.TooltipProvider>) => {
+      providerRender();
+      return <actual.TooltipProvider {...props} />;
+    },
+  };
+});
 
 const markAsRead = vi.fn();
 const markAllAsRead = vi.fn();
@@ -44,6 +63,7 @@ function makeNotification(
 }
 
 beforeEach(() => {
+  providerRender.mockClear();
   markAsRead.mockClear();
   markAllAsRead.mockClear();
   notificationsState.value = [
@@ -79,6 +99,32 @@ describe("NotificationBell", () => {
     expect(screen.queryByText("1")).not.toBeInTheDocument();
   });
 
+  it("uses the existing shared tooltip context without nesting a provider", async () => {
+    const user = userEvent.setup();
+    render(
+      <TooltipProvider delayDuration={0}>
+        <NotificationBell />
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button type="button">Help</button>
+          </TooltipTrigger>
+          <TooltipContent>Help text</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+
+    await user.tab();
+    const bell = screen.getByRole("button", { name: /notifications/i });
+    expect(bell).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Help" })).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Help text");
+
+    await user.click(bell);
+    expect(await screen.findByText("Reward claimed")).toBeInTheDocument();
+    expect(providerRender).toHaveBeenCalledTimes(1);
+  });
+
   it("opens the panel and lists notifications with timestamps", async () => {
     const user = userEvent.setup();
     render(<NotificationBell />);
@@ -102,7 +148,7 @@ describe("NotificationBell", () => {
     render(<NotificationBell />);
     await user.click(screen.getByRole("button", { name: /notifications/i }));
     await user.click(
-      await screen.findByRole("button", { name: /mark all read/i })
+      await screen.findByRole("button", { name: "Mark all notifications as read" })
     );
     expect(markAllAsRead).toHaveBeenCalledTimes(1);
   });

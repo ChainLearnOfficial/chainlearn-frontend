@@ -114,6 +114,42 @@ describe("QuizInterface", () => {
     expect(screen.getByText("Question 2 of 2")).toBeInTheDocument();
   });
 
+  it("cycles the radio selection with arrows and keeps one tab stop", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(
+      <QuizInterface quiz={sampleQuiz} courseId="course-1" onSubmit={onSubmit} />
+    );
+    const rust = screen.getByRole("radio", { name: "Rust" });
+    const python = screen.getByRole("radio", { name: "Python" });
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(rust).toHaveFocus();
+    expect(rust).not.toBeChecked();
+    expect(python.tabIndex).toBe(-1);
+
+    await user.keyboard("{ArrowUp}");
+    expect(python).toHaveFocus();
+    expect(python).toBeChecked();
+    expect(rust.tabIndex).toBe(-1);
+    await user.keyboard("{ArrowDown}");
+    expect(rust).toHaveFocus();
+    expect(rust).toBeChecked();
+    await user.keyboard("{ArrowRight}");
+    expect(python).toHaveFocus();
+    expect(python).toBeChecked();
+    await user.keyboard("{ArrowLeft}");
+    expect(rust).toHaveFocus();
+    expect(rust).toBeChecked();
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Next question" })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(rust).toHaveFocus();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("submits answers, shows loading state, and renders ResultsScreen on success", async () => {
     const user = userEvent.setup();
     let resolveSubmit!: (attempt: QuizAttempt) => void;

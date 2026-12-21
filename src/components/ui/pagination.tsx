@@ -18,7 +18,10 @@ const PaginationContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ul
     ref={ref}
-    className={cn("flex flex-row items-center gap-1", className)}
+    className={cn(
+      "flex flex-wrap items-center justify-center gap-1",
+      className
+    )}
     {...props}
   />
 ));
@@ -45,7 +48,7 @@ const PaginationLink = ({
     type="button"
     aria-current={isActive ? "page" : undefined}
     className={cn(
-      "inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-3 text-sm font-medium transition-colors",
+      "inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-1.5 text-sm font-medium transition-colors sm:px-3",
       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2",
       "disabled:pointer-events-none disabled:opacity-50",
       isActive
@@ -68,7 +71,7 @@ const PaginationPrevious = ({
     {...props}
   >
     <ChevronLeft className="h-4 w-4" />
-    <span>Previous</span>
+    <span className="hidden sm:inline">Previous</span>
   </PaginationLink>
 );
 PaginationPrevious.displayName = "PaginationPrevious";
@@ -82,7 +85,7 @@ const PaginationNext = ({
     className={cn("gap-1 pr-2.5", className)}
     {...props}
   >
-    <span>Next</span>
+    <span className="hidden sm:inline">Next</span>
     <ChevronRight className="h-4 w-4" />
   </PaginationLink>
 );
@@ -95,7 +98,7 @@ const PaginationEllipsis = ({
   <span
     aria-hidden
     className={cn(
-      "flex h-9 w-9 items-center justify-center text-gray-400",
+      "flex h-9 w-5 items-center justify-center text-gray-400 sm:w-9",
       className
     )}
     {...props}
@@ -163,7 +166,26 @@ function PaginationControl({
 }: PaginationControlProps) {
   if (totalPages <= 1) return null;
 
-  const pages = getPageNumbers(currentPage, totalPages, siblingCount);
+  // Keep the same markup on the server and client. CSS selects the window
+  // without a viewport lookup during hydration.
+  const renderPages = (count: number, visibility: string, keyPrefix: string) =>
+    getPageNumbers(currentPage, totalPages, count).map((page, index) => (
+      <PaginationItem
+        key={`${keyPrefix}-${page === "ellipsis" ? `ellipsis-${index}` : page}`}
+        className={visibility}
+      >
+        {page === "ellipsis" ? (
+          <PaginationEllipsis />
+        ) : (
+          <PaginationLink
+            isActive={page === currentPage}
+            onClick={() => onPageChange(page)}
+          >
+            {page}
+          </PaginationLink>
+        )}
+      </PaginationItem>
+    ));
 
   return (
     <Pagination className={className}>
@@ -175,22 +197,8 @@ function PaginationControl({
           />
         </PaginationItem>
 
-        {pages.map((page, index) =>
-          page === "ellipsis" ? (
-            <PaginationItem key={`ellipsis-${index}`}>
-              <PaginationEllipsis />
-            </PaginationItem>
-          ) : (
-            <PaginationItem key={page}>
-              <PaginationLink
-                isActive={page === currentPage}
-                onClick={() => onPageChange(page)}
-              >
-                {page}
-              </PaginationLink>
-            </PaginationItem>
-          )
-        )}
+        {renderPages(0, "sm:hidden", "compact")}
+        {renderPages(siblingCount, "hidden sm:list-item", "wide")}
 
         <PaginationItem>
           <PaginationNext
