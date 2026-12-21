@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   Bell,
@@ -23,8 +23,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils/cn";
-import type { AppNotification, NotificationType } from "@/types/notification";
-import { formatRelativeTime } from "@/lib/utils/format";
+import type { NotificationType } from "@/types/notification";
 
 const typeIcons: Record<NotificationType, LucideIcon> = {
   reward_claimed: Gift,

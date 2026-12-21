@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { HeroCTA } from "@/components/landing/hero-cta";
 import { BottomCTA } from "@/components/landing/bottom-cta";
 import { Separator } from "@/components/ui/separator";

@@ -5,7 +5,7 @@ import { useQuiz } from "@/lib/hooks/use-quiz";
 import { LoadingSkeleton } from "@/components/shared/loading-skeleton";
 import { BackButton } from "@/components/shared/back-button";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useAuthStore } from "@/store/auth-store";
 import { submitQuiz, generateQuiz } from "@/lib/api/quizzes";
@@ -37,7 +37,7 @@ export default function QuizPage({ params }: { params: { courseId: string } }) {
       await generateQuiz({ courseId }, jwt);
       addToast("Quiz generated successfully! Reloading...", "success");
       window.location.reload();
-    } catch (err) {
+    } catch {
       addToast("Failed to generate quiz. Please try again.", "error");
     } finally {
       setGenerating(false);

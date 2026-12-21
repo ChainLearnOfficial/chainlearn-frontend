@@ -3,10 +3,13 @@
 import { lazy, Suspense } from "react";
 import { useRequireAuth } from "@/lib/hooks/use-require-auth";
 import { useRewards } from "@/lib/hooks/use-rewards";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { TokenBalance } from "@/components/rewards/token-balance";
 import { ClaimButton } from "@/components/rewards/claim-button";
-import { LoadingSkeleton, RewardsSkeleton } from "@/components/shared/loading-skeleton";
+import {
+  LoadingSkeleton,
+  RewardsSkeleton,
+} from "@/components/shared/loading-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useToastContext } from "@/components/shared/toast";
 import { Gift, Coins, TrendingUp } from "lucide-react";
@@ -21,8 +24,7 @@ const RewardHistory = lazy(() =>
 
 export default function RewardsPage() {
   const { ready } = useRequireAuth();
-  const { balances, history, claimables, loading, claim, claiming } =
-    useRewards();
+  const { balances, history, claimables, loading, claim } = useRewards();
   const { addToast } = useToastContext();
 
   const handleClaim = async (claimableId: string) => {

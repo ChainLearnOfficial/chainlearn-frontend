@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import { Share2, Copy, Twitter, Linkedin, Check } from "lucide-react";
@@ -47,7 +47,7 @@ export function ShareButton({
           url,
         });
         return;
-      } catch (err) {
+      } catch {
         if ((err as Error).name !== "AbortError") {
           setOpen(true);
         }
@@ -62,7 +62,7 @@ export function ShareButton({
       await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (err) {}
+    } catch {}
   };
 
   const shareToTwitter = () => {
@@ -149,3 +149,4 @@ export function ShareButton({
     </>
   );
 }
+

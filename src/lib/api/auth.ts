@@ -179,7 +179,7 @@ async function executeRefresh(refreshTokenStr: string): Promise<string | null> {
           tokens.refreshToken
         );
       return tokens.accessToken;
-    } catch (error) {
+    } catch {
       if (isTokenExpired(useAuthStore.getState().jwt)) {
         useAuthStore.getState().disconnect();
         useAuthStore

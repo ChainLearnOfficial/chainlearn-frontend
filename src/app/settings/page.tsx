@@ -97,6 +97,8 @@ export default function SettingsPage() {
   const [sessionToRevoke, setSessionToRevoke] = useState<UserSession | null>(
     null
   );
+  const { sessions, loadingSessions, revoke, revokingId } = useSessions();
+  const { addToast } = useToastContext();
 
   useEffect(() => {
     if (!ready) return;
@@ -421,9 +423,7 @@ export default function SettingsPage() {
         }
         confirmLabel="Revoke Session"
         destructive
-        loading={
-          Boolean(sessionToRevoke) && revokingId === sessionToRevoke?.id
-        }
+        loading={Boolean(sessionToRevoke) && revokingId === sessionToRevoke?.id}
         onConfirm={() => {
           if (sessionToRevoke) {
             void handleRevokeSession(sessionToRevoke.id);

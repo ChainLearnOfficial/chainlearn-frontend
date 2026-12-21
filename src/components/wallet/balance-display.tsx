@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRewards } from "@/lib/hooks/use-rewards";
 import { useTokenPrice } from "@/lib/hooks/use-token-price";
@@ -55,7 +55,7 @@ export function BalanceDisplay({
         await navigator.clipboard.writeText(contractAddress);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-      } catch (err) {
+      } catch {
         // Don't report success when nothing was copied (#437).
       }
     },
@@ -136,7 +136,7 @@ export function BalanceDisplay({
             </span>
           </div>
           <div className="text-xs text-gray-500 dark:text-gray-400 font-medium mt-0.5">
-            ≈ {usdValue} USD
+            â‰ˆ {usdValue} USD
           </div>
           <div className="flex items-center gap-2 text-[11px] text-gray-400 mt-1">
             <span>
@@ -147,7 +147,7 @@ export function BalanceDisplay({
                 className="font-mono truncate max-w-[12rem]"
                 title={`Issuer: ${issuer}`}
               >
-                Issuer: {issuer.slice(0, 6)}…
+                Issuer: {issuer.slice(0, 6)}â€¦
               </span>
             )}
           </div>
@@ -187,3 +187,4 @@ export function BalanceDisplay({
     </div>
   );
 }
+

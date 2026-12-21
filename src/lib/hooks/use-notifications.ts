@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthStore } from "@/store/auth-store";
@@ -35,7 +35,7 @@ export function useNotifications() {
     try {
       const items = await getNotifications(token, controller.signal);
       setNotifications(items);
-    } catch (e) {
+    } catch {
       if (isAbortError(e)) return;
 
       setError(e instanceof Error ? e.message : "Failed to load notifications");
@@ -53,7 +53,7 @@ export function useNotifications() {
     );
     try {
       await markNotificationAsRead(id, token);
-    } catch (e) {
+    } catch {
       // Revert so the unread state stays accurate if the request fails.
       setNotifications((prev) =>
         prev.map((n) => (n.id === id ? { ...n, read: false } : n))
@@ -67,7 +67,7 @@ export function useNotifications() {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     try {
       await markAllNotificationsAsRead(token);
-    } catch (e) {
+    } catch {
       refetch();
     }
   }, [refetch]);
@@ -89,3 +89,4 @@ export function useNotifications() {
     markAllAsRead,
   };
 }
+

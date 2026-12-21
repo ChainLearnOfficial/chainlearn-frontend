@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { cn } from "@/lib/utils/cn";
-import { Award, Shield, CheckCircle } from "lucide-react";
+import { Award, CheckCircle } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -19,7 +19,6 @@ interface CredentialBadgeProps {
 
 export function CredentialBadge({
   courseTitle,
-  issuedAt,
   verified = false,
   size = "md",
   className,

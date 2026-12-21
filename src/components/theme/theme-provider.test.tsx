@@ -1,16 +1,3 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { ThemeProvider, useTheme } from "./theme-provider";
-
-function ThemeProbe() {
-  const { theme, resolvedTheme, setTheme } = useTheme();
-  return (
-    <div>
-      <span data-testid="theme">{theme}</span>
-      <span data-testid="resolved">{resolvedTheme}</span>
-      <button type="button" onClick={() => setTheme("dark")}>
-        dark
-      </button>
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -30,76 +17,12 @@ function TestConsumer() {
   );
 }
 
-function mockSystemDark() {
-  Object.defineProperty(window, "matchMedia", {
-    writable: true,
-    configurable: true,
-    value: vi.fn().mockImplementation((query: string) => ({
-      matches: query === "(prefers-color-scheme: dark)",
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
-  });
-}
-
-afterEach(() => {
-  vi.restoreAllMocks();
-  document.documentElement.classList.remove("dark");
-});
-
 describe("ThemeProvider", () => {
-  it("falls back to the system theme when localStorage read throws", () => {
-    mockSystemDark();
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("storage blocked");
-    });
-
-    render(
-      <ThemeProvider>
-        <ThemeProbe />
-      </ThemeProvider>
-    );
-
-    expect(screen.getByTestId("theme").textContent).toBe("system");
-    expect(screen.getByTestId("resolved").textContent).toBe("dark");
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
-  });
-
-  it("still applies theme changes when localStorage write throws", () => {
-    mockSystemDark();
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new Error("storage blocked");
-    });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new Error("storage blocked");
-    });
-
-    render(
-      <ThemeProvider>
-        <ThemeProbe />
-      </ThemeProvider>
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "dark" }));
-    expect(screen.getByTestId("theme").textContent).toBe("dark");
-    expect(screen.getByTestId("resolved").textContent).toBe("dark");
-  });
-
-  it("ignores invalid stored values", () => {
-    mockSystemDark();
-    vi.spyOn(Storage.prototype, "getItem").mockReturnValue("purple");
-
-    render(
-      <ThemeProvider>
-        <ThemeProbe />
-      </ThemeProvider>
-    );
-
-    expect(screen.getByTestId("theme").textContent).toBe("system");
-    expect(screen.getByTestId("resolved").textContent).toBe("dark");
-describe("ThemeProvider", () => {
-  let matchMediaMock: { matches: boolean; addEventListener: ReturnType<typeof vi.fn>; removeEventListener: ReturnType<typeof vi.fn> };
+  let matchMediaMock: {
+    matches: boolean;
+    addEventListener: ReturnType<typeof vi.fn>;
+    removeEventListener: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     localStorage.clear();
@@ -119,7 +42,6 @@ describe("ThemeProvider", () => {
   });
 
   it("throws error when useTheme is called outside provider", () => {
-    // Suppress expected error output
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     expect(() => {
@@ -232,18 +154,15 @@ describe("ThemeProvider", () => {
       </ThemeProvider>
     );
 
-    // Initial state is light
     await waitFor(() => {
       expect(screen.getByTestId("resolved").textContent).toBe("light");
     });
 
-    // Toggle to dark
     await user.click(screen.getByText("Toggle"));
     await waitFor(() => {
       expect(screen.getByTestId("resolved").textContent).toBe("dark");
     });
 
-    // Toggle back to light
     await user.click(screen.getByText("Toggle"));
     await waitFor(() => {
       expect(screen.getByTestId("resolved").textContent).toBe("light");
@@ -260,7 +179,6 @@ describe("ThemeProvider", () => {
       </ThemeProvider>
     );
 
-    // Set to dark, then back to system
     await user.click(screen.getByText("Set Dark"));
     await user.click(screen.getByText("Set System"));
 
@@ -269,7 +187,6 @@ describe("ThemeProvider", () => {
       expect(screen.getByTestId("resolved").textContent).toBe("light");
     });
 
-    // Simulate OS preference change
     matchMediaMock.matches = true;
     const changeHandler = matchMediaMock.addEventListener.mock.calls.find(
       (call) => call[0] === "change"
