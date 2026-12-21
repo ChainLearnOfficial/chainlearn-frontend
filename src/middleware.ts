@@ -28,7 +28,9 @@ function decodeBase64UrlJson(segment: string): unknown | null {
       "="
     );
     const binary = atob(padded);
-    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    const bytes = Uint8Array.from(binary, (character) =>
+      character.charCodeAt(0)
+    );
     return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
   } catch {
     return null;
@@ -68,9 +70,8 @@ function isSafeRedirectPath(redirect: string | null): redirect is string {
  * Decode JWT payload and check expiry (#495).
  * Uses atob() for base64 decoding — works in Edge runtime.
  * Malformed tokens are treated as expired.
+ * Validate JWT structure and expiry; signature verification remains server-side.
  */
-function isJwtExpired(token: string): boolean {
-/** Validate JWT structure and expiry; signature verification remains server-side. */
 function isValidSessionToken(token: string): boolean {
   try {
     const parts = token.split(".");

@@ -1,4 +1,4 @@
-export interface StorageItem<T> {
+﻿export interface StorageItem<T> {
   value: T;
   expiresAt?: number;
 }
@@ -14,7 +14,7 @@ export function setItem<T>(key: string, value: T, ttlSeconds?: number): void {
   }
   try {
     window.localStorage.setItem(key, JSON.stringify(item));
-  } catch (error) {}
+  } catch {}
 }
 
 /**
@@ -32,7 +32,7 @@ export function getItem<T>(key: string): T | null {
       return null;
     }
     return item.value;
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -44,7 +44,7 @@ export function removeItem(key: string): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(key);
-  } catch (error) {}
+  } catch {}
 }
 
 /**
@@ -54,5 +54,6 @@ export function clear(): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.clear();
-  } catch (error) {}
+  } catch {}
 }
+

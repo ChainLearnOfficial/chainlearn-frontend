@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, XCircle, ChevronLeft, ChevronRight, Trophy, Clock, AlertTriangle, Loader2 } from "lucide-react";
+import { Loader2, Clock, ChevronLeft, ChevronRight } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import type { Quiz, QuizAttempt } from "@/types/quiz";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -18,12 +18,18 @@ interface QuizInterfaceProps {
   className?: string;
 }
 
-export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: QuizInterfaceProps) {
+export function QuizInterface({
+  quiz,
+  courseId,
+  onSubmit,
+  onRetry,
+  className,
+}: QuizInterfaceProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  // #499 — Quiz time limit enforcement
+  // #499 â€” Quiz time limit enforcement
   const [timeRemaining, setTimeRemaining] = useState<number | null>(null);
   const [timeExpired, setTimeExpired] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -35,9 +41,11 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
   const isLastQuestion = currentIndex === questions.length - 1;
   const answeredCount = Object.keys(answers).length;
   const allAnswered = answeredCount === questions.length;
-  const progressPercent = Math.round(((currentIndex + 1) / questions.length) * 100);
+  const progressPercent = Math.round(
+    ((currentIndex + 1) / questions.length) * 100
+  );
 
-  // #499 — Start timer when quiz has a time limit
+  // #499 â€” Start timer when quiz has a time limit
   useEffect(() => {
     if (!quiz.timeLimitMinutes || attempt) return;
 
@@ -63,20 +71,22 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
     };
   }, [quiz.timeLimitMinutes, attempt]);
 
-  // #499 — Auto-submit when time expires
+  // #499 â€” Auto-submit when time expires
   useEffect(() => {
     if (timeExpired && !submittedRef.current && !attempt) {
       submittedRef.current = true;
       // Auto-submit with whatever answers we have
-      onSubmit(answers).then(setAttempt).catch(() => {});
+      onSubmit(answers)
+        .then(setAttempt)
+        .catch(() => {});
     }
   }, [timeExpired, answers, onSubmit, attempt]);
 
-  // #499 — Format time as MM:SS
+  // #499 â€” Format time as MM:SS
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
   if (!question) {
@@ -98,15 +108,18 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
     optionIndex: number
   ) => {
     const { key, currentTarget } = event;
-    if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(key)) return;
+    if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(key))
+      return;
 
     event.preventDefault();
     const options = question.options;
     const direction = key === "ArrowRight" || key === "ArrowDown" ? 1 : -1;
-    const nextIndex = (optionIndex + direction + options.length) % options.length;
-    const radios = currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-      'button[role="radio"]'
-    );
+    const nextIndex =
+      (optionIndex + direction + options.length) % options.length;
+    const radios =
+      currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+        'button[role="radio"]'
+      );
     selectOption(question.id, options[nextIndex].id);
     radios?.[nextIndex]?.focus();
   };
@@ -119,7 +132,9 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
       setAttempt(result);
     } catch (err) {
       setSubmitError(
-        err instanceof Error ? err.message : "Submission failed. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Submission failed. Please try again."
       );
     } finally {
       setSubmitting(false);
@@ -135,7 +150,7 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
     onRetry?.();
   };
 
-  // ── Results view ──────────────────────────────────────────────────────────
+  // â”€â”€ Results view â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (attempt) {
     return (
       <ResultsScreen
@@ -148,7 +163,7 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
     );
   }
 
-  // ── Question view ─────────────────────────────────────────────────────────
+  // â”€â”€ Question view â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   return (
     <Card className={cn("max-w-2xl mx-auto", className)}>
       <CardHeader className="pb-3">
@@ -158,12 +173,14 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
             {quiz.title}
           </CardTitle>
           <div className="flex items-center gap-3 flex-shrink-0 ml-3">
-            {/* #499 — Show time remaining when quiz has time limit */}
+            {/* #499 â€” Show time remaining when quiz has time limit */}
             {timeRemaining !== null && !attempt && (
               <span
                 className={cn(
                   "flex items-center gap-1 text-sm font-medium",
-                  timeRemaining <= 60 ? "text-red-600 animate-pulse" : "text-gray-600"
+                  timeRemaining <= 60
+                    ? "text-red-600 animate-pulse"
+                    : "text-gray-600"
                 )}
               >
                 <Clock className="h-4 w-4" />
@@ -248,7 +265,11 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
-                tabIndex={isSelected || (!answers[question.id] && optionIndex === 0) ? 0 : -1}
+                tabIndex={
+                  isSelected || (!answers[question.id] && optionIndex === 0)
+                    ? 0
+                    : -1
+                }
                 onKeyDown={(event) => handleOptionKeyDown(event, optionIndex)}
                 onClick={() => selectOption(question.id, option.id)}
                 className={cn(
@@ -289,11 +310,16 @@ export function QuizInterface({ quiz, courseId, onSubmit, onRetry, className }: 
               onClick={handleSubmit}
               disabled={!allAnswered || submitting}
               className="gap-1 min-w-[120px]"
-              aria-label={allAnswered ? "Submit quiz" : "Answer all questions to submit"}
+              aria-label={
+                allAnswered ? "Submit quiz" : "Answer all questions to submit"
+              }
             >
               {submitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
                   Submitting...
                 </>
               ) : (

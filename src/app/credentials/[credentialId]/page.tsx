@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   useCredentialDetail,
   useVerifyCredential,
@@ -53,7 +52,7 @@ export default function CredentialDetailPage({
       await navigator.clipboard.writeText(address);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
+    } catch {
       try {
         const textArea = document.createElement("textarea");
         textArea.value = address;
@@ -71,6 +70,7 @@ export default function CredentialDetailPage({
         );
         setTimeout(() => setCopyError(null), 4000);
       }
+      } catch {}
     }
   };
 
