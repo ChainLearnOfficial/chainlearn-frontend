@@ -84,4 +84,21 @@ describe("useInterval", () => {
     act(() => vi.advanceTimersByTime(1000));
     expect(cb).toHaveBeenCalledTimes(2);
   });
+
+  it("handles a rejected async callback without an unhandled rejection", async () => {
+    const unhandled = vi.fn();
+    const onUnhandled = (reason: unknown) => unhandled(reason);
+    process.on("unhandledRejection", onUnhandled);
+    const cb = vi.fn(() => Promise.reject(new Error("callback failed")));
+    renderHook(() => useInterval(cb, 1000));
+    act(() => vi.advanceTimersByTime(1000));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(cb).toHaveBeenCalledTimes(1);
+    expect(unhandled).not.toHaveBeenCalled();
+    process.removeListener("unhandledRejection", onUnhandled);
+  });
+
 });
