@@ -143,7 +143,7 @@ function AutoBreadcrumb({
             <BreadcrumbSeparator />
           </>
         )}
-        {crumbs.map((crumb, index) => (
+        {crumbs.map((crumb) => (
           <React.Fragment key={crumb.href}>
             <BreadcrumbItem>
               {crumb.isLast ? (

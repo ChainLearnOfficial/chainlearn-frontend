@@ -1,11 +1,6 @@
 import { apiClient, requireApiData } from "./client";
 import { getValidToken } from "./auth";
-import type {
-  Quiz,
-  QuizAttempt,
-  QuizResult,
-  QuizSubmission,
-} from "@/types/quiz";
+import type { Quiz, QuizAttempt, QuizSubmission } from "@/types/quiz";
 
 /** Parameters for AI-powered quiz generation. */
 export interface GenerateQuizParams {

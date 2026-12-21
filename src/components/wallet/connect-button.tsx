@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useAuth } from "@/lib/hooks/use-auth";
 import { useAuthStore } from "@/store/auth-store";
@@ -111,7 +111,7 @@ export function ConnectButton() {
       await navigator.clipboard.writeText(walletAddress);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
+    } catch {
       // Clipboard can be unavailable (insecure context) or denied; don't
       // report success when nothing was copied (#437).
     }
@@ -272,3 +272,4 @@ export function ConnectButton() {
     </Button>
   );
 }
+

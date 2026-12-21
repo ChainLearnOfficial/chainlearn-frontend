@@ -20,7 +20,7 @@ vi.mock("./client", () => ({
     put: vi.fn(),
     delete: vi.fn(),
   },
-  requireApiData: <T,>(data: T | undefined): T => {
+  requireApiData: <T>(data: T | undefined): T => {
     if (data === undefined) throw new Error("Missing API data");
     return data;
   },
@@ -72,16 +72,6 @@ describe("API auth module", () => {
         undefined,
         signal
       );
-describe("auth API", () => {
-  describe("getChallenge", () => {
-    it("fetches a challenge for a wallet address", async () => {
-      mockGet.mockResolvedValue({
-        data: { challenge: "abc123" },
-        success: true,
-      });
-      const result = await getChallenge("GABC");
-      expect(result).toBe("abc123");
-      expect(mockGet).toHaveBeenCalledWith("/auth/challenge?address=GABC");
     });
 
     it("submits signed challenge to verifySignature", async () => {
@@ -90,7 +80,9 @@ describe("auth API", () => {
         refreshToken: "refresh-456",
         expiresIn: 3600,
       };
-      vi.mocked(apiClient.post).mockResolvedValueOnce({ data: tokens } as never);
+      vi.mocked(apiClient.post).mockResolvedValueOnce({
+        data: tokens,
+      } as never);
 
       const signal = new AbortController().signal;
       const result = await verifySignature("GABC", "signed-msg", signal);
@@ -110,18 +102,28 @@ describe("auth API", () => {
       mockStoreState.jwt = "fresh-jwt";
       mockStoreState.tokenExpiresAt = Date.now() + 2 * 60 * 60 * 1000;
       const profile = { id: "u1", username: "alice" };
-      vi.mocked(apiClient.get).mockResolvedValueOnce({ data: profile } as never);
+      vi.mocked(apiClient.get).mockResolvedValueOnce({
+        data: profile,
+      } as never);
 
       const result = await getProfile("fallback-jwt");
       expect(result).toEqual(profile);
-      expect(apiClient.get).toHaveBeenCalledWith("/auth/profile", "fresh-jwt", undefined);
+      expect(apiClient.get).toHaveBeenCalledWith(
+        "/auth/profile",
+        "fresh-jwt",
+        undefined
+      );
     });
 
     it("updates profile falling back to explicit jwt when store has no token", async () => {
       const updated = { id: "u1", username: "bob" };
-      vi.mocked(apiClient.put).mockResolvedValueOnce({ data: updated } as never);
+      vi.mocked(apiClient.put).mockResolvedValueOnce({
+        data: updated,
+      } as never);
 
-      const result = await updateProfile("explicit-jwt", { username: "bob" } as never);
+      const result = await updateProfile("explicit-jwt", {
+        username: "bob",
+      } as never);
       expect(result).toEqual(updated);
       expect(apiClient.put).toHaveBeenCalledWith(
         "/auth/profile",
@@ -134,8 +136,14 @@ describe("auth API", () => {
 
   describe("refreshToken", () => {
     it("refreshes using /auth/refresh", async () => {
-      const tokens = { accessToken: "new-access", refreshToken: "new-refresh", expiresIn: 3600 };
-      vi.mocked(apiClient.post).mockResolvedValueOnce({ data: tokens } as never);
+      const tokens = {
+        accessToken: "new-access",
+        refreshToken: "new-refresh",
+        expiresIn: 3600,
+      };
+      vi.mocked(apiClient.post).mockResolvedValueOnce({
+        data: tokens,
+      } as never);
 
       const result = await refreshToken("old-refresh");
       expect(result).toEqual(tokens);
@@ -149,7 +157,11 @@ describe("auth API", () => {
     });
 
     it("falls back to /api/v1/auth/refresh when /auth/refresh fails", async () => {
-      const tokens = { accessToken: "fallback-access", refreshToken: "r2", expiresIn: 3600 };
+      const tokens = {
+        accessToken: "fallback-access",
+        refreshToken: "r2",
+        expiresIn: 3600,
+      };
       vi.mocked(apiClient.post)
         .mockRejectedValueOnce(new Error("404"))
         .mockResolvedValueOnce({ data: tokens } as never);
@@ -171,7 +183,9 @@ describe("auth API", () => {
         .mockRejectedValueOnce(originalError)
         .mockRejectedValueOnce(new Error("fallback failed"));
 
-      await expect(refreshToken("old-refresh")).rejects.toThrow("primary failed");
+      await expect(refreshToken("old-refresh")).rejects.toThrow(
+        "primary failed"
+      );
     });
   });
 
@@ -219,7 +233,11 @@ describe("auth API", () => {
       expect(apiClient.post).toHaveBeenCalledTimes(1);
 
       resolveRefresh({
-        data: { accessToken: "refreshed-jwt", refreshToken: "refresh-2", expiresIn: 3600 },
+        data: {
+          accessToken: "refreshed-jwt",
+          refreshToken: "refresh-2",
+          expiresIn: 3600,
+        },
       });
 
       const [t1, t2] = await Promise.all([p1, p2]);
@@ -237,7 +255,9 @@ describe("auth API", () => {
       mockStoreState.refreshToken = "refresh-1";
       vi.mocked(getTokenExpiry).mockReturnValue(Date.now() - 5000);
       vi.mocked(isTokenExpired).mockReturnValue(true);
-      vi.mocked(apiClient.post).mockRejectedValue(new Error("refresh rejected"));
+      vi.mocked(apiClient.post).mockRejectedValue(
+        new Error("refresh rejected")
+      );
 
       const token = await getValidToken();
       expect(token).toBeNull();
@@ -253,30 +273,25 @@ describe("auth API", () => {
       mockStoreState.jwt = "session-jwt";
       mockStoreState.tokenExpiresAt = Date.now() + 2 * 60 * 60 * 1000;
       const sessions = [{ id: "s1", current: true }];
-      vi.mocked(apiClient.get).mockResolvedValueOnce({ data: sessions } as never);
+      vi.mocked(apiClient.get).mockResolvedValueOnce({
+        data: sessions,
+      } as never);
 
       const result = await getSessions("fallback");
       expect(result).toEqual(sessions);
-      expect(apiClient.get).toHaveBeenCalledWith("/auth/sessions", "session-jwt", undefined);
-  describe("refreshToken", () => {
-    it("refreshes tokens with refresh token", async () => {
-      const tokens = {
-        accessToken: "new",
-        refreshToken: "newRt",
-        expiresIn: 3600,
-      };
-      mockPost.mockResolvedValue({ data: tokens, success: true });
-      const result = await refreshToken("old-rt");
-      expect(result).toEqual(tokens);
-      expect(mockPost).toHaveBeenCalledWith("/auth/refresh", {
-        refreshToken: "old-rt",
-      });
+      expect(apiClient.get).toHaveBeenCalledWith(
+        "/auth/sessions",
+        "session-jwt",
+        undefined
+      );
     });
 
     it("revokes a session with encoded sessionId", async () => {
       mockStoreState.jwt = "session-jwt";
       mockStoreState.tokenExpiresAt = Date.now() + 2 * 60 * 60 * 1000;
-      vi.mocked(apiClient.delete).mockResolvedValueOnce({ data: { success: true } } as never);
+      vi.mocked(apiClient.delete).mockResolvedValueOnce({
+        data: { success: true },
+      } as never);
 
       const result = await revokeSession("fallback", "sess/123");
       expect(result).toEqual({ success: true });

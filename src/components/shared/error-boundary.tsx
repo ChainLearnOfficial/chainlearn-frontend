@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, RefreshCw, ChevronDown } from "lucide-react";
@@ -23,21 +23,11 @@ interface ErrorContext {
 
 const createDefaultErrorReporter = (): ErrorReportService => {
   return {
-    report: async (error: Error, context: ErrorContext) => {
-      const payload = {
-        message: error.message,
-        stack: error.stack,
-        ...context,
-      };
-
-      // Log to console in development
-      if (context.isDevelopment) {
-      }
-
+    report: async () => {
       // Send to external service (placeholder)
       try {
         // await fetch('/api/errors', { method: 'POST', body: JSON.stringify(payload) });
-      } catch (err) {}
+      } catch {}
     },
   };
 };
@@ -109,7 +99,7 @@ class ErrorBoundaryInner extends React.Component<
         isDevelopment: this.isDevelopment,
         url: typeof window !== "undefined" ? window.location.href : "",
       });
-    } catch (err) {}
+    } catch {}
   };
 
   private getExponentialBackoffDelay = (retryCount: number): number => {
@@ -135,7 +125,7 @@ class ErrorBoundaryInner extends React.Component<
         retryCount: retryCount + 1,
         isRetrying: false,
       });
-    } catch (err) {
+    } catch {
       this.setState({ isRetrying: false });
     }
   };
@@ -275,7 +265,7 @@ function ApiErrorDisplay() {
       await retry();
       clearError();
       setRetryCount(0);
-    } catch (err) {
+    } catch {
       setRetryCount((prev) => prev + 1);
     } finally {
       setIsRetrying(false);

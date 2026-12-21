@@ -3,14 +3,19 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Wallet, Shield, ArrowRight, Loader2, AlertCircle, Globe } from "lucide-react";
-import { isFreighterInstalled, getFreighterNetwork } from "@/lib/stellar/wallet";
-import { useEffect, useState } from "react";
-import { Wallet, Shield, Loader2, AlertCircle } from "lucide-react";
-import { isFreighterInstalled } from "@/lib/stellar/wallet";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Wallet, Shield, Loader2, AlertCircle, Globe } from "lucide-react";
+import {
+  isFreighterInstalled,
+  getFreighterNetwork,
+} from "@/lib/stellar/wallet";
 import { useEffect, useState, Suspense } from "react";
-import { useEffect, useRef, useState } from "react";
 import { useToastContext } from "@/components/shared/toast";
 import { getProfile } from "@/lib/api/auth";
 import { useAuthStore } from "@/store/auth-store";
@@ -18,14 +23,6 @@ import { useAuthStore } from "@/store/auth-store";
 function ConnectPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isAuthenticated, isConnecting, connectWallet, error } = useAuth();
-/**
- * ConnectPage component handles the Freighter wallet connection flow.
- * Checks for Freighter installation, initiates connection, signs a challenge,
- * and redirects to onboarding or dashboard upon success.
- */
-export default function ConnectPage() {
-  const router = useRouter();
   const {
     isAuthenticated,
     isConnecting,
@@ -38,23 +35,13 @@ export default function ConnectPage() {
   const [freighterInstalled, setFreighterInstalled] = useState<boolean | null>(
     null
   );
-  // #500 — Track actual Freighter network to show correct badge
   const [freighterNetwork, setFreighterNetwork] = useState<string | null>(null);
 
   useEffect(() => {
     isFreighterInstalled().then(setFreighterInstalled);
-    // #500 — Get actual network from Freighter
-    getFreighterNetwork().then(setFreighterNetwork).catch(() => setFreighterNetwork(null));
-  const connectingFromPage = useRef(false);
-
-  useEffect(() => {
-    let active = true;
-    isFreighterInstalled().then((installed) => {
-      if (active) setFreighterInstalled(installed);
-    });
-    return () => {
-      active = false;
-    };
+    getFreighterNetwork()
+      .then(setFreighterNetwork)
+      .catch(() => setFreighterNetwork(null));
   }, []);
 
   useEffect(() => {
@@ -63,36 +50,17 @@ export default function ConnectPage() {
       router.push(redirect || "/dashboard");
     }
   }, [isAuthenticated, router, searchParams]);
-    if (!isAuthenticated || connectingFromPage.current) return;
-    let active = true;
-    const redirect = async () => {
-      try {
-        const jwt = useAuthStore.getState().jwt;
-        const profile = jwt ? await getProfile(jwt) : null;
-        if (active) {
-          router.replace(profile?.displayName ? "/dashboard" : "/onboarding");
-        }
-      } catch {
-        if (active) router.replace("/onboarding");
-      }
-    };
-    void redirect();
-    return () => {
-      active = false;
-    };
-  }, [isAuthenticated, router]);
 
   const handleConnect = async () => {
-    connectingFromPage.current = true;
     try {
       await connectWallet();
       addToast("Wallet connected successfully!", "success");
       const jwt = useAuthStore.getState().jwt;
-      const redirect = searchParams.get("redirect");
+      const redirectPath = searchParams.get("redirect");
       if (jwt) {
         const profile = await getProfile(jwt);
         if (profile.displayName) {
-          router.push(redirect || "/dashboard");
+          router.push(redirectPath || "/dashboard");
         } else {
           router.push("/onboarding");
         }
@@ -101,20 +69,6 @@ export default function ConnectPage() {
       }
     } catch {
       // Error is already displayed inline via the error state from useAuth
-    } catch {
-      connectingFromPage.current = false;
-      return;
-    }
-
-    try {
-      const jwt = useAuthStore.getState().jwt;
-      const profile = jwt ? await getProfile(jwt) : null;
-      addToast("Wallet connected successfully!", "success");
-      router.replace(profile?.displayName ? "/dashboard" : "/onboarding");
-    } catch (err) {
-      connectingFromPage.current = false;
-      const errorMessage = err instanceof Error ? err.message : "Failed to fetch profile";
-      addToast(`Error: ${errorMessage}`, "error");
     }
   };
 
@@ -223,11 +177,15 @@ export default function ConnectPage() {
             )}
           </Button>
 
-          {/* #500 — Show actual Freighter network */}
           {freighterNetwork && (
             <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
               <Globe className="h-3 w-3" />
-              <span>Network: <span className="font-semibold capitalize">{freighterNetwork}</span></span>
+              <span>
+                Network:{" "}
+                <span className="font-semibold capitalize">
+                  {freighterNetwork}
+                </span>
+              </span>
             </div>
           )}
 
@@ -246,7 +204,13 @@ export default function ConnectPage() {
 
 export default function ConnectPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-[80vh] items-center justify-center">Loading…</div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-[80vh] items-center justify-center">
+          Loading…
+        </div>
+      }
+    >
       <ConnectPageInner />
     </Suspense>
   );

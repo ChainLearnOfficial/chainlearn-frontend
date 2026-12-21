@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import Cropper, { Area } from "react-easy-crop";
@@ -147,7 +147,7 @@ export function AvatarUpload({
         addToast("Avatar updated successfully", "success");
         closeCropDialog();
       }
-    } catch (e) {
+    } catch {
       addToast("Failed to crop and upload image", "error");
     } finally {
       setIsUploading(false);
@@ -229,3 +229,4 @@ export function AvatarUpload({
     </div>
   );
 }
+
