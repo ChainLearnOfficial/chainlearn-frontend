@@ -278,6 +278,16 @@ describe("useCourseStore", () => {
 
       expect(store.progress["course-1"].currentModuleId).toBe("module-3");
     });
+
+    it("uses the target course totalModules instead of an unrelated currentCourse", () => {
+      const store = useCourseStore.getState();
+      store.setCurrentCourse(createMockCourse({ id: "course-b", totalModules: 2 }));
+
+      store.updateProgress("course-a", "module-1", 4);
+
+      expect(store.progress["course-a"].totalModules).toBe(4);
+      expect(store.progress["course-a"].progressPercent).toBe(25);
+    });
   });
 
   describe("getProgress", () => {

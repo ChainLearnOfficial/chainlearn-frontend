@@ -1,10 +1,12 @@
 import { Buffer } from "buffer";
 import {
+  Account,
+  Address,
   Asset,
   Contract,
-  Account,
   Horizon,
   Operation,
+  StrKey,
   TransactionBuilder,
   rpc,
   xdr,
@@ -39,18 +41,34 @@ export interface BuildContractInvokeTxParams {
 }
 
 function toScVal(arg: unknown): xdr.ScVal {
-  if (typeof arg === "string") return xdr.ScVal.scvString(arg);
+  if (typeof arg === "string") {
+    if (StrKey.isValidEd25519PublicKey(arg) || StrKey.isValidContract(arg)) {
+      return xdr.ScVal.scvAddress(Address.fromString(arg).toScAddress());
+    }
+    return xdr.ScVal.scvString(arg);
+  }
   if (typeof arg === "number") {
     if (!Number.isInteger(arg))
       throw new Error("Contract number arguments must be integers.");
-    return arg < 0 ? xdr.ScVal.scvI32(arg) : xdr.ScVal.scvU32(arg);
+    if (arg < 0) {
+      return arg >= -2147483648
+        ? xdr.ScVal.scvI32(arg)
+        : xdr.ScVal.scvI64(xdr.Int64.fromString(String(arg)));
+    }
+    return arg <= 0xffffffff
+      ? xdr.ScVal.scvU32(arg)
+      : xdr.ScVal.scvU64(xdr.Uint64.fromString(String(arg)));
   }
   if (typeof arg === "bigint") {
-    return xdr.ScVal.scvU64(xdr.Uint64.fromString(arg.toString()));
+    return arg < 0n
+      ? xdr.ScVal.scvI64(xdr.Int64.fromString(arg.toString()))
+      : xdr.ScVal.scvU64(xdr.Uint64.fromString(arg.toString()));
   }
   if (typeof arg === "boolean") return xdr.ScVal.scvBool(arg);
   if (arg instanceof Uint8Array) return xdr.ScVal.scvBytes(Buffer.from(arg));
-  return xdr.ScVal.scvString(JSON.stringify(arg));
+  throw new Error(
+    `Unsupported contract argument type: ${arg === null ? "null" : typeof arg}`
+  );
 }
 
 export async function buildPaymentTx({
@@ -199,7 +217,7 @@ export async function simulateContractCall(
       jsonrpc: "2.0",
       id: 1,
       method: "simulateTransaction",
-      params: [txXdr],
+      params: { transaction: txXdr },
     }),
   });
   const result = await response.json();

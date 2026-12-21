@@ -158,4 +158,27 @@ describe("Stellar transaction helpers", () => {
       error: expect.stringContaining("try again"),
     });
   });
+
+  it("encodes addresses, large/negative integers, and rejects unsupported args in toScVal", async () => {
+    const { buildContractInvokeTx } =
+      await import("@/lib/stellar/transactions");
+    const contractAddress = StrKey.encodeContract(Keypair.random().rawPublicKey());
+    const xdrStr = await buildContractInvokeTx({
+      sourceAddress,
+      contractAddress,
+      method: "transfer",
+      args: [destinationAddress, 5_000_000_000, -10n, "memo"],
+      network: "testnet",
+    });
+    expect(typeof xdrStr).toBe("string");
+    await expect(
+      buildContractInvokeTx({
+        sourceAddress,
+        contractAddress,
+        method: "transfer",
+        args: [undefined],
+        network: "testnet",
+      })
+    ).rejects.toThrow("Unsupported contract argument type");
+  });
 });

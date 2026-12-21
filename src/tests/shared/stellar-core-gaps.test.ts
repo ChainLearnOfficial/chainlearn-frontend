@@ -240,6 +240,7 @@ describe("simulateContractCall error paths (#535)", () => {
     await expect(
       simulateContractCall("CCONTRACT", "balance", ["GOWNER"], "testnet")
     ).resolves.toEqual({ results: [{ xdr: "AAAA" }] });
+    expect(JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body).params).toEqual({ transaction: expect.any(String) });
     vi.unstubAllGlobals();
   });
 

@@ -248,24 +248,20 @@ describe("getProgressOnChain (#359)", () => {
   });
 });
 
-describe("readCredentialMetadata (#359)", () => {
-  it("KNOWN BUG: returns the raw, un-decoded simulation response instead of the decoded metadata (#359)", async () => {
-    // Every sibling read helper (getContractBalance, verifyCredentialOnChain,
-    // getProgressOnChain) passes simulateContractCall's result through
-    // decodeFirstSimResult before returning it. readCredentialMetadata does
-    // not — it returns simulateContractCall's raw return value cast to
-    // Record<string, unknown>. A caller expecting metadata fields
-    // (name, description, ...) gets the RPC envelope shape instead
-    // (`{ results: [{ xdr: "<base64>" }] }`), not the decoded object.
-    // Documented, not fixed here.
+describe("readCredentialMetadata (#699)", () => {
+  it("decodes map-shaped simulation results into a metadata object", async () => {
     const { readCredentialMetadata } = await import("@/lib/stellar/contracts");
-    const raw = simResult({ name: "Course Completion", description: "..." });
+    const raw = simResult(
+      new Map([
+        ["name", "Course Completion"],
+        ["description", "..."],
+      ])
+    );
     simulateContractCall.mockResolvedValue(raw);
 
     const result = await readCredentialMetadata("token-1", "testnet");
 
-    expect(result).toBe(raw);
-    expect(result).not.toHaveProperty("name");
+    expect(result).toEqual({ name: "Course Completion", description: "..." });
     expect(simulateContractCall).toHaveBeenCalledWith(
       "CCREDENTIALS",
       "get_metadata",

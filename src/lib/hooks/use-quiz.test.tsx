@@ -9,6 +9,13 @@ vi.mock("@/lib/api/quizzes", () => ({
 }));
 
 vi.mock("@/lib/api/client", () => ({
+  ApiError: class ApiError extends Error {
+    status: number;
+    constructor(message: string, status = 500) {
+      super(message);
+      this.status = status;
+    }
+  },
   isAbortError: vi.fn((error) => error?.name === "AbortError"),
 }));
 
@@ -44,5 +51,24 @@ describe("useQuiz", () => {
       resolveSecondFetch({ id: "quiz-b" });
     });
     await waitFor(() => expect(result.current.quiz).toEqual({ id: "quiz-b" }));
+  });
+
+  it("sets notFound on 404 and error on non-404 failures", async () => {
+    const { ApiError } = await import("@/lib/api/client");
+    vi.mocked(getQuiz)
+      .mockRejectedValueOnce(new ApiError("Not found", 404))
+      .mockRejectedValueOnce(new ApiError("Server error", 500));
+
+    const { result, rerender } = renderHook(
+      ({ courseId }) => useQuiz(courseId),
+      { initialProps: { courseId: "course-404" } }
+    );
+
+    await waitFor(() => expect(result.current.notFound).toBe(true));
+    expect(result.current.error).toBeNull();
+
+    rerender({ courseId: "course-500" });
+    await waitFor(() => expect(result.current.error).toBe("Server error"));
+    expect(result.current.notFound).toBe(false);
   });
 });

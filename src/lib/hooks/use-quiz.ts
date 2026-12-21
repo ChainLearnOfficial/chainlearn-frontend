@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuthStore } from "@/store/auth-store";
 import { getQuiz } from "@/lib/api/quizzes";
-import { isAbortError } from "@/lib/api/client";
+import { ApiError, isAbortError } from "@/lib/api/client";
 import type { Quiz } from "@/types/quiz";
 
 export function useQuiz(courseId: string) {
@@ -11,6 +11,7 @@ export function useQuiz(courseId: string) {
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
   // #487 — ref-based trigger so refetch() can force a re-read without the
   // useEffect depending on the callback identity (which would loop).
   const [fetchTick, setFetchTick] = useState(0);
@@ -31,10 +32,15 @@ export function useQuiz(courseId: string) {
     abortRef.current = controller;
     setLoading(true);
     setError(null);
+    setNotFound(false);
     getQuiz(courseId, jwt ?? undefined, controller.signal)
       .then(setQuiz)
       .catch((err) => {
         if (isAbortError(err)) return;
+        if (err instanceof ApiError && err.status === 404) {
+          setNotFound(true);
+          return;
+        }
         setError(err instanceof Error ? err.message : "Failed to load quiz");
       })
       .finally(() => {
@@ -47,6 +53,7 @@ export function useQuiz(courseId: string) {
     quiz,
     loading,
     error,
+    notFound,
     refetch,
   };
 }

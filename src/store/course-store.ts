@@ -9,7 +9,11 @@ interface CourseState {
   setCurrentCourse: (course: Course | null) => void;
   setEnrollments: (enrollments: CourseEnrollment[]) => void;
   enroll: (enrollment: CourseEnrollment) => void;
-  updateProgress: (courseId: string, moduleId: string) => void;
+  updateProgress: (
+    courseId: string,
+    moduleId: string,
+    totalModules?: number
+  ) => void;
   getProgress: (courseId: string) => CourseProgress | null;
 }
 
@@ -35,7 +39,7 @@ export const useCourseStore = create<CourseState>()(
           };
         }),
 
-      updateProgress: (courseId, moduleId) =>
+      updateProgress: (courseId, moduleId, totalModulesArg) =>
         set((state) => {
           const existing = state.progress[courseId];
           const prevModuleIds = existing?.completedModuleIds ?? [];
@@ -43,9 +47,13 @@ export const useCourseStore = create<CourseState>()(
             ? prevModuleIds
             : [...prevModuleIds, moduleId];
           const completedCount = completedModuleIds.length;
-          const course = state.currentCourse;
+          const course =
+            state.currentCourse?.id === courseId ? state.currentCourse : null;
           const totalModules =
-            existing?.totalModules ?? course?.totalModules ?? 0;
+            existing?.totalModules ??
+            totalModulesArg ??
+            course?.totalModules ??
+            0;
           const progressPercent =
             totalModules > 0
               ? Math.round((completedCount / totalModules) * 100)

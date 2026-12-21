@@ -47,11 +47,11 @@ function buttonVariants({
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "default", size = "md", ...props }, ref) => {
+  ({ className, variant = "default", size = "md", type = "button", ...props }, ref) => {
     return (
       <button
         ref={ref}
-        type="button"
+        type={type}
         className={buttonVariants({ variant, size, className })}
         {...props}
       />

@@ -104,7 +104,7 @@ export function Header() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link
-                    href="/profile"
+                    href="/dashboard"
                     className="flex items-center w-full cursor-pointer"
                   >
                     <User className="mr-2 h-4 w-4" />

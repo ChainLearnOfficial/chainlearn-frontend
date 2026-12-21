@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { apiClient, requireApiData } from "@/lib/api/client";
+import { verifyCredential } from "@/lib/api/credentials";
 
 interface PageProps {
   params: { credentialId: string };
@@ -11,25 +11,25 @@ export async function generateMetadata({
   const { credentialId } = params;
 
   try {
-    const response = await apiClient.get<{
-      valid: boolean;
-      metadata: { courseTitle: string };
-    }>(`/credentials/${credentialId}/verify`);
-    const data = requireApiData(response.data);
-    const title = `Verify - ${data.metadata.courseTitle}`;
-    const description = `On-chain verification of ${data.metadata.courseTitle} credential on ChainLearn.`;
+    const result = await verifyCredential(credentialId);
+    const courseTitle = result.credential?.metadata?.courseTitle;
+    if (!courseTitle) {
+      throw new Error("Credential metadata unavailable");
+    }
+    const title = `Verify - ${courseTitle}`;
+    const description = `On-chain verification of ${courseTitle} credential on ChainLearn.`;
 
     return {
       title,
       description,
       openGraph: {
-        title: `Verify ${data.metadata.courseTitle} | ChainLearn`,
+        title: `Verify ${courseTitle} | ChainLearn`,
         description,
         type: "article",
       },
       twitter: {
         card: "summary_large_image",
-        title: `Verify ${data.metadata.courseTitle} | ChainLearn`,
+        title: `Verify ${courseTitle} | ChainLearn`,
         description,
       },
     };

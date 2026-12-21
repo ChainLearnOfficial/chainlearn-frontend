@@ -22,7 +22,7 @@ const QuizInterface = lazy(() =>
 export default function QuizPage({ params }: { params: { courseId: string } }) {
   const { courseId } = params;
   const jwt = useAuthStore((s) => s.jwt);
-  const { quiz, loading, error } = useQuiz(courseId);
+  const { quiz, loading, error, notFound, refetch } = useQuiz(courseId);
   const { addToast } = useToastContext();
   const [attemptKey, setAttemptKey] = useState(0);
   const [generating, setGenerating] = useState(false);
@@ -81,7 +81,24 @@ export default function QuizPage({ params }: { params: { courseId: string } }) {
     );
   }
 
-  if (error || !quiz) {
+  if (error) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+          Unable to Load Quiz
+        </h2>
+        <p className="text-gray-500 mb-6">{error}</p>
+        <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
+          <Button onClick={refetch}>Retry</Button>
+          <Link href={`/courses/${courseId}`}>
+            <Button variant="outline">Back to Course</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !quiz) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">

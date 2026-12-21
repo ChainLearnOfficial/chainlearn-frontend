@@ -177,6 +177,7 @@ export function useAuth() {
 
       return address;
     } catch (err) {
+      setConnectionStage("idle");
       if (!walletErrorSetInThisCall) {
         const walletErr = classifyWalletError(err, networkRef.current);
         setWalletError(walletErr);
@@ -191,6 +192,7 @@ export function useAuth() {
   const disconnect = useCallback(() => {
     storeDisconnect();
     setWalletError(null);
+    setConnectionStage("idle");
   }, [storeDisconnect]);
 
   const dismissError = useCallback(() => {

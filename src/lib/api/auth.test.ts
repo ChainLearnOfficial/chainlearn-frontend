@@ -70,7 +70,8 @@ describe("API auth module", () => {
       expect(apiClient.get).toHaveBeenCalledWith(
         "/auth/challenge?address=GABC%2B123%2FXYZ",
         undefined,
-        signal
+        signal,
+        { bypassCache: true }
       );
 describe("auth API", () => {
   describe("getChallenge", () => {

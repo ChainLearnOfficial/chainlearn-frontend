@@ -181,13 +181,20 @@ export async function readCredentialMetadata(
   network: NetworkType
 ): Promise<Record<string, unknown>> {
   const contractAddr = getContractAddress("credentials", network);
-  const result = await simulateContractCall(
+  const simResult = await simulateContractCall(
     contractAddr,
     "get_metadata",
     [tokenId],
     network
   );
-  return result as Record<string, unknown>;
+  const decoded = decodeFirstSimResult(simResult);
+  if (decoded instanceof Map) {
+    return Object.fromEntries(decoded) as Record<string, unknown>;
+  }
+  if (!decoded || typeof decoded !== "object") {
+    throw new Error("Invalid credential metadata in simulation result");
+  }
+  return decoded as Record<string, unknown>;
 }
 
 /**
