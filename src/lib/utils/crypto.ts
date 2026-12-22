@@ -32,6 +32,9 @@ function bufferToHex(buffer: ArrayBuffer): string {
 }
 
 function hexToBuffer(hex: string): ArrayBuffer {
+  if (!/^[0-9a-fA-F]*$/.test(hex)) {
+    throw new Error("Invalid hex string: contains non-hexadecimal characters");
+  }
   if (hex.length % 2 !== 0) {
     throw new Error("Invalid hex string");
   }

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { sha256, hmacSign, verifySignature } from "../crypto";
 
 describe("sha256", () => {
@@ -37,5 +37,16 @@ describe("hmacSign / verifySignature", () => {
 
   it("fails verification for a malformed signature", async () => {
     expect(await verifySignature("payload", "not-hex", "secret")).toBe(false);
+  });
+
+  it("rejects non-hexadecimal signatures before verification", async () => {
+    const verifySpy = vi.spyOn(globalThis.crypto.subtle, "verify");
+
+    try {
+      expect(await verifySignature("payload", "zz", "secret")).toBe(false);
+      expect(verifySpy).not.toHaveBeenCalled();
+    } finally {
+      verifySpy.mockRestore();
+    }
   });
 });
