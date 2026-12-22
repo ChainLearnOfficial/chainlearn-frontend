@@ -67,7 +67,7 @@ export const CourseCard = memo(function CourseCard({
         className="absolute inset-0 z-10 rounded-xl"
       />
       {/* Image placeholder with enrolled badge */}
-      <div className="h-40 rounded-t-xl bg-gradient-to-br from-stellar-purple/20 to-stellar-blue/20 flex items-center justify-center relative overflow-hidden">
+      <div className="h-40 w-10 bg-gradient justify-width-max rounded-t-xl bg-gradient-to-br from-stellar-purple/20 to-stellar-blue/20 flex items-center justify-center relative overflow-hidden">
         {course.imageUrl ? (
           <Image
             src={course.imageUrl}
