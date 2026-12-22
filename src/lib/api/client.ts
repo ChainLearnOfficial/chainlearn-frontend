@@ -65,11 +65,20 @@ function logRetry(entry: {
 const CACHE_TTL_MS = 60_000;
 const CACHE_MAX_SIZE = 100;
 
-export function requireApiData<T>(data: T | null): T {
-  if (data === null) {
+export function requireApiData<T>(data: T | null | undefined): T {
+  if (data == null) {
     throw new ApiError(200, "The API returned an empty response body.");
   }
   return data;
+}
+/** A response envelope is a plain object carrying `data` and/or `success`. */
+function isApiEnvelope(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    ("data" in value || "success" in value)
+  );
 }
 
 type CacheEntry = {
@@ -280,8 +289,8 @@ class ApiClient {
       if (response.status === 401) {
         useAuthStore.getState().disconnect();
       }
-      const errorBody = await response.json().catch(() => ({}));
-      throw new ApiError(
+// A literal `null` body is valid JSON, so guard against it too.
+      const errorBody = (await response.json().catch(() => ({}))) ?? {};      throw new ApiError(
         response.status,
         errorBody.message || response.statusText,
         errorBody.code
@@ -296,8 +305,9 @@ class ApiClient {
     if (!text.trim()) {
       return { data: null, success: true };
     }
+       let parsed: unknown;
     try {
-      return JSON.parse(text) as ApiResponse<T | null>;
+      parsed = JSON.parse(text);
     } catch (error) {
       const detail =
         error instanceof Error ? error.message : "Unknown parsing error";
@@ -306,6 +316,14 @@ class ApiClient {
         `Invalid JSON in successful API response: ${detail}`
       );
     }
+
+    if (!isApiEnvelope(parsed)) {
+      throw new ApiError(
+        response.status,
+        "Unexpected response shape in successful API response."
+      );
+    }
+    return parsed as ApiResponse<T | null>;
   }
 
   private isTransientError(error: Error): boolean {
