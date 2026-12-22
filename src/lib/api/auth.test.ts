@@ -20,8 +20,10 @@ vi.mock("./client", () => ({
     put: vi.fn(),
     delete: vi.fn(),
   },
-  requireApiData: <T>(data: T | undefined): T => {
-    if (data === undefined) throw new Error("Missing API data");
+  requireApiData: <T>(data: T | null | undefined): T => {
+    if (data == null) {
+      throw new Error("The API returned an empty response body.");
+    }
     return data;
   },
 }));
@@ -299,6 +301,32 @@ describe("API auth module", () => {
         "/auth/sessions/sess%2F123",
         "session-jwt",
         undefined
+      );
+    });
+
+    it("resolves revokeSession on a 204 No Content response", async () => {
+      mockStoreState.jwt = "session-jwt";
+      mockStoreState.tokenExpiresAt = Date.now() + 2 * 60 * 60 * 1000;
+      vi.mocked(apiClient.delete).mockResolvedValueOnce({
+        data: null,
+        success: true,
+      } as never);
+
+      await expect(revokeSession("fallback", "sess/123")).resolves.toEqual({
+        success: true,
+      });
+    });
+
+    it("still rejects getSessions on an empty response body", async () => {
+      mockStoreState.jwt = "session-jwt";
+      mockStoreState.tokenExpiresAt = Date.now() + 2 * 60 * 60 * 1000;
+      vi.mocked(apiClient.get).mockResolvedValueOnce({
+        data: null,
+        success: true,
+      } as never);
+
+      await expect(getSessions("fallback")).rejects.toThrow(
+        "The API returned an empty response body."
       );
     });
   });
