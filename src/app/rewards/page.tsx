@@ -12,6 +12,7 @@ import {
 } from "@/components/shared/loading-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useToastContext } from "@/components/shared/toast";
+import type { RewardClaim } from "@/types/stellar";
 import { Gift, Coins, TrendingUp } from "lucide-react";
 
 // Deferred so the (potentially long) claim history list streams in after
@@ -27,13 +28,30 @@ export default function RewardsPage() {
   const { balances, history, claimables, loading, claim } = useRewards();
   const { addToast } = useToastContext();
 
-  const handleClaim = async (claimableId: string) => {
+  const handleClaim = async (
+    claimableId: string
+  ): Promise<RewardClaim | undefined> => {
+    let claim: RewardClaim;
     try {
-      await claim(claimableId);
-      addToast("Reward claimed successfully!", "success");
+      claim = await claim(claimableId);
     } catch {
       addToast("Failed to claim reward. Please try again.", "error");
+      // Rethrow so the dialog surfaces the failure and can offer a retry
+      // instead of reporting success (#685).
+      throw new Error("Claim request failed. Please try again.");
     }
+    // Reflect the claim status the API actually returned (#685).
+    if (claim.status === "pending") {
+      addToast(
+        "Claim submitted. It will complete once the transaction confirms.",
+        "info"
+      );
+    } else if (claim.status === "failed") {
+      addToast("Claim failed on-chain. Please retry.", "error");
+    } else {
+      addToast("Reward claimed successfully!", "success");
+    }
+    return claim;
   };
 
   if (!ready || loading) {

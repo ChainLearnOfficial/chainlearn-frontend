@@ -102,8 +102,17 @@ export async function uploadAvatar(
   return requireApiData(response.data);
 }
 
+function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 /**
- * Refresh an expired access token using POST /api/v1/auth/refresh (or /auth/refresh).
+ * Refresh an access token via POST /auth/refresh, falling back to
+ * /v1/auth/refresh.
+ *
+ * Both paths are relative to BASE_URL, which already ends in `/api`, so
+ * neither may repeat the `/api` segment — otherwise the request lands on
+ * `/api/api/v1/auth/refresh` and 404s (#680).
  */
 export async function refreshToken(
   token: string,
@@ -117,18 +126,22 @@ export async function refreshToken(
       signal
     );
     return requireApiData(response.data);
-  } catch (error) {
-    // Fallback to /api/v1/auth/refresh if configured
+  } catch (primaryError) {
+    // Fallback for backends that mount the refresh route under /api/v1.
     try {
       const response = await apiClient.post<AuthTokens>(
-        "/api/v1/auth/refresh",
+        "/v1/auth/refresh",
         { refreshToken: token },
         undefined,
         signal
       );
       return requireApiData(response.data);
-    } catch {
-      throw error;
+    } catch (fallbackError) {
+      // Surface both failures. Rethrowing only the primary error masks
+      // whichever attempt actually doomed the refresh (#680).
+      throw new Error(
+        `Token refresh failed. /auth/refresh: ${describeError(primaryError)}; /v1/auth/refresh: ${describeError(fallbackError)}`
+      );
     }
   }
 }
@@ -164,7 +177,19 @@ export async function getValidToken(): Promise<string | null> {
   return jwt;
 }
 
-async function executeRefresh(refreshTokenStr: string): Promise<string | null> {
+/**
+ * Run a token refresh at most once at a time, whoever asks.
+ *
+ * The request-driven path (getValidToken) and the timer-driven path
+ * (useTokenRefresh) share this single in-flight promise, so a timer tick and
+ * an authenticated API call inside the pre-expiry window cannot double-submit
+ * the same refresh token and race a rotating refresh token into a revoked
+ * one (#681). Both callers also store the refreshed pair through
+ * applyRefreshedTokens, so the store is written by one code path.
+ */
+export async function executeRefresh(
+  refreshTokenStr: string
+): Promise<string | null> {
   if (inFlightRefreshPromise) {
     return inFlightRefreshPromise;
   }

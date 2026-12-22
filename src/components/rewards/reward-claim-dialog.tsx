@@ -11,17 +11,32 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Gift, Loader2, CheckCircle, XCircle } from "lucide-react";
+import { Gift, Loader2, CheckCircle, XCircle, Clock } from "lucide-react";
+
+/**
+ * Outcome of a claim attempt as reported by the API (#685).
+ *
+ * - "confirmed": tokens are on their way, the button may lock.
+ * - "pending": transaction accepted but not yet confirmed on-chain.
+ * - "failed": the claim did not go through and can be retried.
+ */
+export type ClaimOutcome = "confirmed" | "pending" | "failed";
 
 interface RewardClaimDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   amount: string;
   sourceTitle: string;
-  onConfirm: () => Promise<void>;
+  /**
+   * Performs the claim. Resolves with the claim's outcome, or with
+   * null/undefined when the caller already handled the result (kept for
+   * backwards compatibility and treated as confirmed). Transport failures
+   * reject, as before.
+   */
+  onConfirm: () => Promise<ClaimOutcome | null | undefined>;
 }
 
-type ClaimStatus = "idle" | "submitting" | "success" | "error";
+type ClaimStatus = "idle" | "submitting" | "success" | "pending" | "error";
 
 export function RewardClaimDialog({
   open,
@@ -37,8 +52,19 @@ export function RewardClaimDialog({
     setStatus("submitting");
     setErrorMessage("");
     try {
-      await onConfirm();
-      setStatus("success");
+      const outcome = await onConfirm();
+      if (outcome === "pending") {
+        setStatus("pending");
+      } else if (outcome === "failed") {
+        // The API accepted the request but the claim itself failed; offer a
+        // retry from this same dialog (#685).
+        setErrorMessage(
+          "The claim failed on-chain. No tokens were sent. You can retry the claim."
+        );
+        setStatus("error");
+      } else {
+        setStatus("success");
+      }
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Claim failed. Please try again."
@@ -108,6 +134,19 @@ export function RewardClaimDialog({
           </div>
         )}
 
+        {status === "pending" && (
+          <div className="flex flex-col items-center gap-3 py-6">
+            <Clock className="h-10 w-10 text-secondary-500" />
+            <p className="text-sm font-medium text-gray-900">
+              Claim submitted and pending confirmation.
+            </p>
+            <p className="text-xs text-gray-500">
+              The {amount} LEARN reward will appear in your balance once the
+              transaction confirms on-chain. You can close this dialog.
+            </p>
+          </div>
+        )}
+
         {status === "error" && (
           <div className="flex flex-col items-center gap-3 py-6">
             <XCircle className="h-10 w-10 text-red-500" />
@@ -134,15 +173,32 @@ export function RewardClaimDialog({
               </Button>
             </DialogClose>
           )}
-          {(status === "success" || status === "error") && (
+          {status === "pending" && (
             <DialogClose asChild>
-              <Button onClick={handleClose}>
-                {status === "success" ? "Done" : "Try Again"}
-              </Button>
+              <Button onClick={handleClose}>Done</Button>
             </DialogClose>
+          )}
+          {status === "success" && (
+            <DialogClose asChild>
+              <Button onClick={handleClose}>Done</Button>
+            </DialogClose>
+          )}
+          {status === "error" && (
+            <>
+              <DialogClose asChild>
+                <Button variant="outline" onClick={handleClose}>
+                  Close
+                </Button>
+              </DialogClose>
+              {/* Retry the claim from the same dialog (#685). */}
+              <Button onClick={() => void handleConfirm()}>
+                <Gift className="h-4 w-4 mr-1" />
+                Retry Claim
+              </Button>
+            </>
           )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
+  )
 }

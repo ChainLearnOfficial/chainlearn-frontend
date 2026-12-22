@@ -157,7 +157,7 @@ describe("API auth module", () => {
       );
     });
 
-    it("falls back to /api/v1/auth/refresh when /auth/refresh fails", async () => {
+    it("falls back to /v1/auth/refresh when /auth/refresh fails", async () => {
       const tokens = {
         accessToken: "fallback-access",
         refreshToken: "r2",
@@ -171,21 +171,20 @@ describe("API auth module", () => {
       expect(result).toEqual(tokens);
       expect(apiClient.post).toHaveBeenNthCalledWith(
         2,
-        "/api/v1/auth/refresh",
+        "/v1/auth/refresh",
         { refreshToken: "old-refresh" },
         undefined,
         undefined
       );
     });
 
-    it("rethrows the original error when both refresh endpoints fail", async () => {
-      const originalError = new Error("primary failed");
+    it("surfaces both endpoint failures when every refresh attempt fails", async () => {
       vi.mocked(apiClient.post)
-        .mockRejectedValueOnce(originalError)
+        .mockRejectedValueOnce(new Error("primary failed"))
         .mockRejectedValueOnce(new Error("fallback failed"));
 
       await expect(refreshToken("old-refresh")).rejects.toThrow(
-        "primary failed"
+        /primary failed.*fallback failed/
       );
     });
   });

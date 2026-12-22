@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 
-import { refreshToken as requestRefreshedTokens } from "@/lib/api/auth";
+import { executeRefresh } from "@/lib/api/auth";
 import { isTokenExpired, shouldRefreshToken } from "@/lib/utils/jwt";
 import { useAuthStore } from "@/store/auth-store";
 
@@ -67,9 +67,10 @@ export function useTokenRefresh(
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const hasHydrated = useAuthStore((s) => s.hasHydrated);
 
-  // Guards a refresh already in flight. Without it, the mount check and the
-  // first interval tick can both fire a request for the same token.
-  const inFlight = useRef(false);
+  // No per-hook in-flight guard: refreshNow delegates to executeRefresh
+  // (src/lib/api/auth.ts), whose single module-level promise deduplicates
+  // every caller — this hook, getValidToken, and any authenticated request
+  // that lands inside the refresh window (#681).
 
   // Read through refs so the effect below does not re-subscribe on every token
   // change, which would reset the interval each time.
@@ -85,33 +86,22 @@ export function useTokenRefresh(
   }, []);
 
   const refreshNow = useCallback(async (): Promise<boolean> => {
-    if (inFlight.current) return false;
-
     const { jwt, refreshToken: storedRefreshToken } = useAuthStore.getState();
     if (!jwt || !storedRefreshToken) return false;
 
-    inFlight.current = true;
-    try {
-      const tokens = await requestRefreshedTokens(storedRefreshToken);
-      useAuthStore
-        .getState()
-        .applyRefreshedTokens(
-          tokens.accessToken,
-          tokens.expiresIn,
-          tokens.refreshToken
-        );
-      return true;
-    } catch {
-      // A refresh failure is only fatal once the current token is spent. While
-      // it is still valid this is likely a transient network error, and the
-      // next tick will try again rather than signing the user out over a blip.
-      if (isTokenExpired(useAuthStore.getState().jwt)) {
-        endSession();
-      }
-      return false;
-    } finally {
-      inFlight.current = false;
+    // Delegate to the shared refresh pipeline so a timer-driven refresh and
+    // a request-driven one join the same in-flight promise, and both store the
+    // refreshed pair through applyRefreshedTokens (#681).
+    const accessToken = await executeRefresh(storedRefreshToken);
+    if (accessToken) return true;
+
+    // Judge expiry against the token we attempted to refresh: executeRefresh
+    // may already have cleared the store, which would hide the fatal case
+    // from the session-expiry callback below.
+    if (isTokenExpired(jwt)) {
+      endSession();
     }
+    return false;
   }, [endSession]);
 
   useEffect(() => {
