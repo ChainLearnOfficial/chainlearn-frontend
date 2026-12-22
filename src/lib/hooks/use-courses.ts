@@ -36,7 +36,16 @@ const coursesCache = new Map<string, CoursesCacheEntry>();
 const coursesInFlight = new Map<string, Promise<Course[]>>();
 
 const enrollmentsCache = new Map<string, EnrollmentsCacheEntry>();
-const enrollmentsInFlight = new Map<string, Promise<CourseEnrollment[]>>();
+  const {
+    courses,
+    hasMore,
+    loading,
+    loadingMore,
+    error,
+    loadMore,
+    refetch,
+    total,
+  } = useInfiniteCourses({ category, difficulty });
 
 function coursesCacheKey(params?: {
   category?: string;
@@ -210,11 +219,12 @@ export function useCourses(options?: { enabled?: boolean }) {
       if (cached) {
         setCourses(cached);
         setFetched(true);
-        setError(null);
-        return;
-      }
-
-      const controller = new AbortController();
+                onClick={() => {
+              setCategory("All");
+              setDifficulty("All");
+              setSearch("");
+              refetch();
+            }}
       coursesAbortRef.current = controller;
 
       setError(null);
@@ -331,7 +341,8 @@ export function useInfiniteCourses(filters: {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const requestId = useRef(0);
+  // Bumped by refetch() to reload even when the filters haven't changed.
+  const [reloadTick, setReloadTick] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
 
   const load = useCallback(
@@ -389,11 +400,16 @@ export function useInfiniteCourses(filters: {
   loadingRef.current = loading;
   pageRef.current = page;
 
-  // Reset and refetch from the first page whenever filters change.
+   // Reset and refetch from the first page whenever filters change or a reload
+  // is requested.
   useEffect(() => {
     load(1, true);
     return () => abortRef.current?.abort();
-  }, [load]);
+  }, [load, reloadTick]);
+
+  const refetch = useCallback(() => {
+    setReloadTick((tick) => tick + 1);
+  }, []);
 
   const loadMore = useCallback(() => {
     if (!hasMoreRef.current || loadingMoreRef.current || loadingRef.current)
@@ -401,7 +417,16 @@ export function useInfiniteCourses(filters: {
     load(pageRef.current + 1, false);
   }, [load]);
 
-  return { courses, hasMore, loading, loadingMore, error, loadMore, total };
+    return {
+    courses,
+    hasMore,
+    loading,
+    loadingMore,
+    error,
+    loadMore,
+    refetch,
+    total,
+  };
 }
 
 export function useCourseDetail(courseId: string) {
