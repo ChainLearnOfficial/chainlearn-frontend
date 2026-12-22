@@ -159,7 +159,7 @@ export async function markModuleComplete(
     token,
     signal
   );
-  return requireApiData(response.data);
+  return response.data ?? { success: true };
 }
 
 /**

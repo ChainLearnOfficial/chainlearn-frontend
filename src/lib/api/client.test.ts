@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { apiClient, hashJwtForCacheKey, isAbortError } from "./client";
+import {
+  apiClient,
+  hashJwtForCacheKey,
+  isAbortError,
+  requireApiData,
+} from "./client";
 import { useErrorStore } from "@/store/error-store";
+import { ApiError } from "@/types/api";
 
 // zustand's persist middleware writes on every set(); jsdom's localStorage is
 // not usable here, so install a working one before the auth store module loads.
@@ -211,6 +217,21 @@ describe("apiClient request deduplication", () => {
     resolveFetch(jsonResponse({ data: "still-here" }));
     await expect(kept).resolves.toEqual({ data: "still-here" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("requireApiData", () => {
+  it("throws on null or undefined data so data-required endpoints fail", () => {
+    expect(() => requireApiData(null)).toThrow(ApiError);
+    expect(() => requireApiData(undefined)).toThrow(
+      "The API returned an empty response body."
+    );
+  });
+
+  it("returns falsy non-null values unchanged", () => {
+    expect(requireApiData(0)).toBe(0);
+    expect(requireApiData(false)).toBe(false);
+    expect(requireApiData("")).toBe("");
   });
 });
 
