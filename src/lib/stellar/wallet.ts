@@ -249,7 +249,9 @@ export async function getFreighterNetwork(): Promise<string | null> {
     const network = await freighterApi.getNetwork();
     if (network.error) return null;
     // Freighter returns network details; map to simple string
-    return network.network === "mainnet" ? "public" : "testnet";
+  return normalizeNetwork(network.network);
+
+    
   } catch {
     return null;
   }
