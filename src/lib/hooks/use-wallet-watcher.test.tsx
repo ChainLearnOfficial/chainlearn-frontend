@@ -95,6 +95,7 @@ beforeEach(() => {
   act(() => {
     useAuthStore.setState({
       walletAddress: null,
+      walletProviderId: null,
       jwt: null,
       refreshToken: null,
       isAuthenticated: false,
@@ -111,6 +112,17 @@ describe("useWalletWatcher (#358)", () => {
 
     expect(wallet.watchWalletChanges).not.toHaveBeenCalled();
   });
+
+  it.each(["lobstr", "rabet"] as const)(
+    "does not watch Freighter for a %s session",
+    (provider) => {
+      signIn();
+      act(() => useAuthStore.setState({ walletProviderId: provider }));
+      renderHook(() => useWalletWatcher());
+      expect(wallet.watchWalletChanges).not.toHaveBeenCalled();
+      expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    }
+  );
 
   it("starts watching once a wallet connects, and stops on unmount", () => {
     signIn();

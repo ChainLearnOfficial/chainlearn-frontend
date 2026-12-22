@@ -168,6 +168,12 @@ describe("auth routes", () => {
     expect(target?.searchParams.get("redirect")).toBeNull();
   });
 
+  it("clears a malformed cookie on the connect page", () => {
+    const response = middleware(makeRequest("/connect", "jwt-abc", "?redirect=/rewards"));
+    expect(redirectTarget(response)).toBeNull();
+    expect(response.cookies.get("chainlearn-session")?.value).toBe("");
+  });
+
   it("leaves /onboarding accessible while signed out", () => {
     expect(redirectTarget(middleware(makeRequest("/onboarding")))).toBeNull();
   });
@@ -177,7 +183,7 @@ describe("open redirect protection (#541)", () => {
   it("rejects an absolute https URL in the redirect parameter", () => {
     const target = redirectTarget(
       middleware(
-        makeRequest("/connect", "jwt-abc", "?redirect=https://evil.com")
+        makeRequest("/connect", VALID_SESSION, "?redirect=https://evil.com")
       )
     );
 
@@ -188,7 +194,7 @@ describe("open redirect protection (#541)", () => {
   it("rejects an absolute http URL with a path", () => {
     const target = redirectTarget(
       middleware(
-        makeRequest("/connect", "jwt-abc", "?redirect=http://evil.com/phish")
+        makeRequest("/connect", VALID_SESSION, "?redirect=http://evil.com/phish")
       )
     );
 
@@ -197,7 +203,7 @@ describe("open redirect protection (#541)", () => {
 
   it("rejects a protocol-relative URL", () => {
     const target = redirectTarget(
-      middleware(makeRequest("/connect", "jwt-abc", "?redirect=//evil.com"))
+      middleware(makeRequest("/connect", VALID_SESSION, "?redirect=//evil.com"))
     );
 
     expect(target?.pathname).toBe("/dashboard");
@@ -205,7 +211,7 @@ describe("open redirect protection (#541)", () => {
 
   it("rejects a backslash-based open redirect", () => {
     const target = redirectTarget(
-      middleware(makeRequest("/connect", "jwt-abc", "?redirect=/%5Cevil.com"))
+      middleware(makeRequest("/connect", VALID_SESSION, "?redirect=/%5Cevil.com"))
     );
 
     expect(target?.pathname).toBe("/dashboard");
@@ -214,7 +220,7 @@ describe("open redirect protection (#541)", () => {
   it("still honours a safe relative path", () => {
     const target = redirectTarget(
       middleware(
-        makeRequest("/connect", "jwt-abc", "?redirect=/courses/course-1/quiz")
+        makeRequest("/connect", VALID_SESSION, "?redirect=/courses/course-1/quiz")
       )
     );
 
@@ -223,7 +229,7 @@ describe("open redirect protection (#541)", () => {
 
   it("falls back to /dashboard when redirect is empty", () => {
     const target = redirectTarget(
-      middleware(makeRequest("/connect", "jwt-abc", "?redirect="))
+      middleware(makeRequest("/connect", VALID_SESSION, "?redirect="))
     );
 
     expect(target?.pathname).toBe("/dashboard");
@@ -242,7 +248,7 @@ describe("open redirect protection (#518)", () => {
       middleware(
         makeRequest(
           "/connect",
-          "jwt-abc",
+          VALID_SESSION,
           `?redirect=${encodeURIComponent(redirect)}`
         )
       )
@@ -254,7 +260,7 @@ describe("open redirect protection (#518)", () => {
   it("rejects a scheme embedded after a leading slash", () => {
     const target = redirectTarget(
       middleware(
-        makeRequest("/connect", "jwt-abc", "?redirect=/javascript:alert(1)")
+        makeRequest("/connect", VALID_SESSION, "?redirect=/javascript:alert(1)")
       )
     );
 
@@ -263,7 +269,7 @@ describe("open redirect protection (#518)", () => {
 
   it("rejects control characters used in parser-differential bypasses", () => {
     const target = redirectTarget(
-      middleware(makeRequest("/connect", "jwt-abc", "?redirect=/%09/evil.com"))
+      middleware(makeRequest("/connect", VALID_SESSION, "?redirect=/%09/evil.com"))
     );
 
     expect(target?.pathname).toBe("/dashboard");
@@ -272,7 +278,7 @@ describe("open redirect protection (#518)", () => {
   it("still allows a normal internal path", () => {
     const target = redirectTarget(
       middleware(
-        makeRequest("/connect", "jwt-abc", "?redirect=/dashboard/settings")
+        makeRequest("/connect", VALID_SESSION, "?redirect=/dashboard/settings")
       )
     );
 

@@ -8,6 +8,7 @@ import {
   maxLength,
   stellarAddress,
   displayName,
+  validateDisplayName,
   composeValidators,
   profileUpdateSchema,
   courseCreateSchema,
@@ -214,6 +215,13 @@ const validProfile = {
 describe("profileUpdateSchema", () => {
   it("accepts a valid profile", () => {
     expect(profileUpdateSchema.safeParse(validProfile).success).toBe(true);
+  });
+
+  it("rejects padded one-character names and empty addresses", () => {
+    expect(displayName(" a ").valid).toBe(false);
+    expect(validateDisplayName(" a ")).not.toBeNull();
+    expect(profileUpdateSchema.safeParse({ ...validProfile, displayName: " a " }).success).toBe(false);
+    expect(profileUpdateSchema.safeParse({ ...validProfile, stellarAddress: "" }).success).toBe(false);
   });
 
   it("accepts a valid optional stellarAddress and rejects a bad one", () => {

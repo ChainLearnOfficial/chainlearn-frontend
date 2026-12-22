@@ -24,6 +24,9 @@ export function validateDisplayName(name: string): string | null {
   if (trimmed.length > DISPLAY_NAME_MAX_LENGTH) {
     return `Display name must be at most ${DISPLAY_NAME_MAX_LENGTH} characters.`;
   }
+  if (/[\r\n\t\0<>]/.test(trimmed)) {
+    return "Display name contains invalid characters.";
+  }
   return null;
 }
 
@@ -143,7 +146,7 @@ export function displayName(
   const req = required(value, "Display name");
   if (!req.valid) return req;
 
-  const val = value!;
+  const val = value!.trim();
   const min = minLength(val, 2, "Display name");
   if (!min.valid) return min;
 
@@ -192,7 +195,7 @@ export const profileUpdateSchema = z.object({
     .string()
     .optional()
     .superRefine((val, ctx) => {
-      if (val) {
+      if (val !== undefined) {
         const res = stellarAddress(val);
         if (!res.valid) {
           ctx.addIssue({
