@@ -17,6 +17,80 @@ interface CourseState {
   getProgress: (courseId: string) => CourseProgress | null;
 }
 
+export type PersistedCourseState = Pick<
+  CourseState,
+  "currentCourse" | "enrollments" | "progress"
+>;
+
+export const COURSE_STORE_VERSION = 1;
+
+const DEFAULT_PERSISTED_COURSE_STATE: PersistedCourseState = {
+  currentCourse: null,
+  enrollments: [],
+  progress: {},
+};
+
+export function migrateCourseState(
+  persistedState: unknown,
+  _version: number
+): PersistedCourseState {
+  if (
+    !persistedState ||
+    typeof persistedState !== "object" ||
+    Array.isArray(persistedState)
+  ) {
+    return { ...DEFAULT_PERSISTED_COURSE_STATE };
+  }
+
+  const raw = persistedState as Record<string, unknown>;
+
+  const rawCurrentCourse = raw.currentCourse;
+  const currentCourse =
+    rawCurrentCourse &&
+    typeof rawCurrentCourse === "object" &&
+    !Array.isArray(rawCurrentCourse) &&
+    typeof (rawCurrentCourse as Record<string, unknown>).id === "string"
+      ? (rawCurrentCourse as Course)
+      : null;
+
+  const enrollments = Array.isArray(raw.enrollments)
+    ? raw.enrollments.filter(
+        (item): item is CourseEnrollment =>
+          Boolean(item) &&
+          typeof item === "object" &&
+          !Array.isArray(item) &&
+          typeof (item as Record<string, unknown>).courseId === "string"
+      )
+    : [];
+
+  const progress: Record<string, CourseProgress> = {};
+  if (
+    raw.progress &&
+    typeof raw.progress === "object" &&
+    !Array.isArray(raw.progress)
+  ) {
+    for (const [key, value] of Object.entries(
+      raw.progress as Record<string, unknown>
+    )) {
+      if (
+        value &&
+        typeof value === "object" &&
+        !Array.isArray(value) &&
+        typeof (value as Record<string, unknown>).courseId === "string" &&
+        Array.isArray((value as Record<string, unknown>).completedModuleIds)
+      ) {
+        progress[key] = value as CourseProgress;
+      }
+    }
+  }
+
+  return {
+    currentCourse,
+    enrollments,
+    progress,
+  };
+}
+
 export const useCourseStore = create<CourseState>()(
   persist(
     (set, get) => ({
@@ -82,7 +156,9 @@ export const useCourseStore = create<CourseState>()(
     }),
     {
       name: "chainlearn-courses",
-      partialize: (state) => ({
+      version: COURSE_STORE_VERSION,
+      migrate: migrateCourseState,
+      partialize: (state): PersistedCourseState => ({
         currentCourse: state.currentCourse,
         enrollments: state.enrollments,
         progress: state.progress,

@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { useCourseStore } from "../course-store";
+import {
+  COURSE_STORE_VERSION,
+  migrateCourseState,
+  useCourseStore,
+} from "../course-store";
 import type { Course, CourseEnrollment } from "@/types/course";
 
 const createMockCourse = (overrides?: Partial<Course>): Course => ({
@@ -345,6 +349,55 @@ describe("useCourseStore", () => {
       expect(store2.progress["course-1"].completedModuleIds).toContain(
         "module-1"
       );
+    });
+
+    it("configures persist version and migrate function", () => {
+      const options = useCourseStore.persist.getOptions();
+      expect(options.version).toBe(COURSE_STORE_VERSION);
+      expect(options.migrate).toBe(migrateCourseState);
+    });
+
+    it("migrates legacy v0 payload cleanly and strips stale fields", () => {
+      const mockCourse = createMockCourse();
+      const mockEnrollment = createMockEnrollment();
+      const migrated = migrateCourseState(
+        {
+          currentCourse: mockCourse,
+          enrollments: [mockEnrollment],
+          legacyFlag: true,
+        },
+        0
+      );
+
+      expect(migrated).toEqual({
+        currentCourse: mockCourse,
+        enrollments: [mockEnrollment],
+        progress: {},
+      });
+      expect("legacyFlag" in migrated).toBe(false);
+    });
+
+    it("prevents corrupted payloads from poisoning course state", () => {
+      const corrupted = migrateCourseState(
+        {
+          currentCourse: { title: "missing-id" },
+          enrollments: ["bad-entry", { id: "missing-course-id" }],
+          progress: ["not-a-record"],
+        },
+        0
+      );
+
+      expect(corrupted).toEqual({
+        currentCourse: null,
+        enrollments: [],
+        progress: {},
+      });
+
+      expect(migrateCourseState("corrupt-string", 0)).toEqual({
+        currentCourse: null,
+        enrollments: [],
+        progress: {},
+      });
     });
   });
 });
