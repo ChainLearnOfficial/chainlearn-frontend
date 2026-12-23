@@ -225,4 +225,50 @@ describe("ThemeProvider", () => {
       );
     });
   });
+
+  it("initializes resolvedTheme on the first client render for stored dark theme", () => {
+    localStorage.setItem("chainlearn-theme", "dark");
+    const firstRenderValues: Array<{ theme: string; resolvedTheme: string }> =
+      [];
+
+    function RenderSpy() {
+      const { theme, resolvedTheme } = useTheme();
+      firstRenderValues.push({ theme, resolvedTheme });
+      return null;
+    }
+
+    render(
+      <ThemeProvider>
+        <RenderSpy />
+      </ThemeProvider>
+    );
+
+    expect(firstRenderValues[0]).toEqual({
+      theme: "dark",
+      resolvedTheme: "dark",
+    });
+  });
+
+  it("initializes resolvedTheme on the first client render for dark system preference", () => {
+    matchMediaMock.matches = true;
+    const firstRenderValues: Array<{ theme: string; resolvedTheme: string }> =
+      [];
+
+    function RenderSpy() {
+      const { theme, resolvedTheme } = useTheme();
+      firstRenderValues.push({ theme, resolvedTheme });
+      return null;
+    }
+
+    render(
+      <ThemeProvider>
+        <RenderSpy />
+      </ThemeProvider>
+    );
+
+    expect(firstRenderValues[0]).toEqual({
+      theme: "system",
+      resolvedTheme: "dark",
+    });
+  });
 });
