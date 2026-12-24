@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { useAuthStore } from "../auth-store";
+import {
+  AUTH_STORE_VERSION,
+  migrateAuthState,
+  useAuthStore,
+} from "../auth-store";
 
 describe("useAuthStore", () => {
   beforeEach(() => {
@@ -339,6 +343,68 @@ describe("useAuthStore", () => {
       expect(store2.jwt).toBe("jwt-token");
       expect(store2.refreshToken).toBe("refresh-token");
       expect(store2.isAuthenticated).toBe(true);
+    });
+
+    it("configures persist version and migrate function", () => {
+      const options = useAuthStore.persist.getOptions();
+      expect(options.version).toBe(AUTH_STORE_VERSION);
+      expect(options.migrate).toBe(migrateAuthState);
+    });
+
+    it("migrates legacy v0 payload cleanly and strips stale fields", () => {
+      const migrated = migrateAuthState(
+        {
+          walletAddress: "GABC123",
+          jwt: "legacy-jwt",
+          isAuthenticated: true,
+          legacyField: "should-be-dropped",
+        },
+        0
+      );
+
+      expect(migrated).toEqual({
+        walletAddress: "GABC123",
+        walletProviderId: null,
+        jwt: "legacy-jwt",
+        refreshToken: null,
+        isAuthenticated: true,
+        network: "testnet",
+        tokenExpiresAt: null,
+      });
+      expect("legacyField" in migrated).toBe(false);
+    });
+
+    it("prevents corrupted payloads from poisoning auth state", () => {
+      const corrupted = migrateAuthState(
+        {
+          walletAddress: 12345,
+          jwt: null,
+          isAuthenticated: true,
+          network: "devnet-invalid",
+          tokenExpiresAt: Number.NaN,
+        },
+        0
+      );
+
+      expect(corrupted).toEqual({
+        walletAddress: null,
+        walletProviderId: null,
+        jwt: null,
+        refreshToken: null,
+        isAuthenticated: false,
+        network: "testnet",
+        tokenExpiresAt: null,
+      });
+
+      expect(migrateAuthState(null, 0)).toEqual({
+        walletAddress: null,
+        walletProviderId: null,
+        jwt: null,
+        refreshToken: null,
+        isAuthenticated: false,
+        network: "testnet",
+        tokenExpiresAt: null,
+      });
     });
   });
 });

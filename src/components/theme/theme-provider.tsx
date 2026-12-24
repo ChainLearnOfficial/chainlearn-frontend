@@ -56,6 +56,20 @@ function getSystemTheme(): ResolvedTheme {
     : "light";
 }
 
+function resolveThemeValue(theme: Theme): ResolvedTheme {
+  return theme === "system" ? getSystemTheme() : theme;
+}
+
+function getInitialTheme(): Theme {
+  if (typeof window === "undefined") return "system";
+  return readStoredTheme();
+}
+
+function getInitialResolvedTheme(): ResolvedTheme {
+  if (typeof window === "undefined") return "light";
+  return resolveThemeValue(readStoredTheme());
+}
+
 function applyTheme(resolved: ResolvedTheme) {
   const root = document.documentElement;
   if (resolved === "dark") {
@@ -66,13 +80,15 @@ function applyTheme(resolved: ResolvedTheme) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("system");
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
+  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(
+    getInitialResolvedTheme
+  );
 
-  // Read the persisted preference (or system default) after mount.
+  // Sync the DOM class and state on mount.
   useEffect(() => {
     const stored = readStoredTheme();
-    const resolved = stored === "system" ? getSystemTheme() : stored;
+    const resolved = resolveThemeValue(stored);
     setThemeState(stored);
     setResolvedTheme(resolved);
     applyTheme(resolved);
@@ -93,7 +109,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = useCallback((next: Theme) => {
     setThemeState(next);
-    const resolved = next === "system" ? getSystemTheme() : next;
+    const resolved = resolveThemeValue(next);
     setResolvedTheme(resolved);
     applyTheme(resolved);
     persistTheme(next);

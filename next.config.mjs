@@ -10,7 +10,7 @@ const withBundleAnalyzer = bundleAnalyzer({
  * Wallet extension origins are explicitly scoped. Horizon + Soroban RPC cover
  * on-chain calls.
  */
-function resolveApiOrigin() {
+function resolveApiOrigin(isDev) {
   try {
     if (process.env.NEXT_PUBLIC_API_URL) {
       return new URL(process.env.NEXT_PUBLIC_API_URL).origin;
@@ -18,30 +18,34 @@ function resolveApiOrigin() {
   } catch {
     // fall through
   }
-  return "http://localhost:3001";
+  return isDev ? "http://localhost:3001" : null;
 }
 
 const isDev = process.env.NODE_ENV !== "production";
-const apiOrigin = resolveApiOrigin();
+const apiOrigin = resolveApiOrigin(isDev);
 const walletExtensionOrigins = [
   "chrome-extension://bcacfldlkkdogcmkkibnjlakofdplcbk",
   "chrome-extension://ldiagbjmlmjiieclmdkagofdjcgodjle",
   "chrome-extension://hgmoaheomcjnaheggkfafnjilfcefbmo",
 ];
+const devConnectSources = isDev
+  ? ["http://localhost:3000", "http://localhost:3001", "ws://localhost:3000"]
+  : [];
 
 const ContentSecurityPolicy = [
   "default-src 'self'",
-  // Next.js injects inline scripts/styles; 'unsafe-eval' needed for Next.js runtime
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  // 'unsafe-eval' is only required in development for Next.js/webpack HMR;
+  // 'unsafe-inline' is required for Next.js hydration and themeInitScript.
+  isDev
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+    : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://images.unsplash.com https://ipfs.io",
+  "img-src 'self' data: blob: https://images.unsplash.com https://ipfs.io https://assets.stellar.org https://*.stellar.org",
   "font-src 'self' data:",
   [
     "connect-src 'self'",
-    apiOrigin,
-    "http://localhost:3000",
-    "http://localhost:3001",
-    "ws://localhost:3000",
+    ...(apiOrigin ? [apiOrigin] : []),
+    ...devConnectSources,
     "https://*.stellar.org",
     "https://horizon.stellar.org",
     "https://horizon-testnet.stellar.org",
@@ -64,7 +68,7 @@ const ContentSecurityPolicy = [
 
 const securityHeaders = [
   {
-    key: "Content-Security-Policy-Report-Only",
+    key: "Content-Security-Policy",
     value: ContentSecurityPolicy,
   },
   {

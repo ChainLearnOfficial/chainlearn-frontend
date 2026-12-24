@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { clear, getItem, removeItem, setItem } from "./storage";
+import { STORAGE_PREFIX, clear, getItem, removeItem, setItem } from "./storage";
 
 function createStorageMock() {
   const store = new Map<string, string>();
@@ -65,13 +65,13 @@ describe("storage utility", () => {
     });
 
     it("returns null when stored value is malformed JSON", () => {
-      mockStorage.setItem("corrupt", "{not-valid-json");
+      mockStorage.setItem(`${STORAGE_PREFIX}corrupt`, "{not-valid-json");
       expect(getItem("corrupt")).toBeNull();
     });
 
     it("stores item without expiresAt when ttlSeconds is omitted", () => {
-      setItem("persistent", "value");
-      const raw = mockStorage.getItem("persistent");
+      expect(setItem("persistent", "value")).toBe(true);
+      const raw = mockStorage.getItem(`${STORAGE_PREFIX}persistent`);
       expect(raw).not.toBeNull();
       expect(JSON.parse(raw!)).toEqual({ value: "value" });
 
@@ -99,8 +99,10 @@ describe("storage utility", () => {
       vi.advanceTimersByTime(60_001);
 
       expect(getItem<string>("temp")).toBeNull();
-      expect(mockStorage.removeItem).toHaveBeenCalledWith("temp");
-      expect(mockStorage.getItem("temp")).toBeNull();
+      expect(mockStorage.removeItem).toHaveBeenCalledWith(
+        `${STORAGE_PREFIX}temp`
+      );
+      expect(mockStorage.getItem(`${STORAGE_PREFIX}temp`)).toBeNull();
     });
 
     it("handles ttlSeconds of 0 as expiring once time advances", () => {
@@ -109,7 +111,9 @@ describe("storage utility", () => {
 
       vi.advanceTimersByTime(1);
       expect(getItem<string>("instant")).toBeNull();
-      expect(mockStorage.removeItem).toHaveBeenCalledWith("instant");
+      expect(mockStorage.removeItem).toHaveBeenCalledWith(
+        `${STORAGE_PREFIX}instant`
+      );
     });
   });
 
@@ -122,23 +126,33 @@ describe("storage utility", () => {
 
       expect(getItem<number>("a")).toBeNull();
       expect(getItem<number>("b")).toBe(2);
-      expect(mockStorage.removeItem).toHaveBeenCalledWith("a");
+      expect(mockStorage.removeItem).toHaveBeenCalledWith(`${STORAGE_PREFIX}a`);
     });
 
-    it("clears all stored items", () => {
+    it("clears only namespaced items and leaves unrelated keys untouched", () => {
       setItem("a", 1);
       setItem("b", 2);
+      mockStorage.setItem("chainlearn-auth", "auth-state");
+      mockStorage.setItem("chainlearn-theme", "dark");
+      mockStorage.setItem("chainlearn-wallet-provider", "freighter");
+      mockStorage.setItem("third-party", "keep-me");
 
       clear();
 
       expect(getItem<number>("a")).toBeNull();
       expect(getItem<number>("b")).toBeNull();
-      expect(mockStorage.clear).toHaveBeenCalledTimes(1);
+      expect(mockStorage.clear).not.toHaveBeenCalled();
+      expect(mockStorage.getItem("chainlearn-auth")).toBe("auth-state");
+      expect(mockStorage.getItem("chainlearn-theme")).toBe("dark");
+      expect(mockStorage.getItem("chainlearn-wallet-provider")).toBe(
+        "freighter"
+      );
+      expect(mockStorage.getItem("third-party")).toBe("keep-me");
     });
   });
 
   describe("error and quota handling", () => {
-    it("does not throw when setItem hits QuotaExceededError", () => {
+    it("re-throws QuotaExceededError when setItem hits storage quota", () => {
       const quotaError = new DOMException(
         "The quota has been exceeded.",
         "QuotaExceededError"
@@ -147,7 +161,27 @@ describe("storage utility", () => {
         throw quotaError;
       });
 
-      expect(() => setItem("large", "payload")).not.toThrow();
+      expect(() => setItem("large", "payload")).toThrow(quotaError);
+    });
+
+    it("re-throws NS_ERROR_DOM_QUOTA_REACHED when setItem hits Firefox quota error", () => {
+      const quotaError = new DOMException(
+        "Persistent storage maximum size reached",
+        "NS_ERROR_DOM_QUOTA_REACHED"
+      );
+      mockStorage.setItem.mockImplementationOnce(() => {
+        throw quotaError;
+      });
+
+      expect(() => setItem("large", "payload")).toThrow(quotaError);
+    });
+
+    it("returns false without throwing for non-quota setItem errors", () => {
+      mockStorage.setItem.mockImplementationOnce(() => {
+        throw new Error("SecurityError");
+      });
+
+      expect(setItem("restricted", "payload")).toBe(false);
     });
 
     it("returns null when localStorage.getItem throws", () => {
@@ -166,8 +200,8 @@ describe("storage utility", () => {
       expect(() => removeItem("restricted")).not.toThrow();
     });
 
-    it("does not throw when clear throws", () => {
-      mockStorage.clear.mockImplementationOnce(() => {
+    it("does not throw when clear encounters a storage error", () => {
+      mockStorage.key.mockImplementationOnce(() => {
         throw new Error("SecurityError");
       });
 

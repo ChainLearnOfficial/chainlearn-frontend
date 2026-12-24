@@ -53,6 +53,72 @@ interface AuthState {
   clearError: () => void;
 }
 
+export type PersistedAuthState = Pick<
+  AuthState,
+  | "walletAddress"
+  | "walletProviderId"
+  | "jwt"
+  | "refreshToken"
+  | "isAuthenticated"
+  | "network"
+  | "tokenExpiresAt"
+>;
+
+export const AUTH_STORE_VERSION = 1;
+
+const DEFAULT_PERSISTED_AUTH_STATE: PersistedAuthState = {
+  walletAddress: null,
+  walletProviderId: null,
+  jwt: null,
+  refreshToken: null,
+  isAuthenticated: false,
+  network: "testnet",
+  tokenExpiresAt: null,
+};
+
+export function migrateAuthState(
+  persistedState: unknown,
+  _version: number
+): PersistedAuthState {
+  if (
+    !persistedState ||
+    typeof persistedState !== "object" ||
+    Array.isArray(persistedState)
+  ) {
+    return { ...DEFAULT_PERSISTED_AUTH_STATE };
+  }
+
+  const raw = persistedState as Record<string, unknown>;
+  const walletAddress =
+    typeof raw.walletAddress === "string" ? raw.walletAddress : null;
+  const walletProviderId =
+    typeof raw.walletProviderId === "string"
+      ? (raw.walletProviderId as WalletProviderId)
+      : null;
+  const jwt = typeof raw.jwt === "string" ? raw.jwt : null;
+  const refreshToken =
+    typeof raw.refreshToken === "string" ? raw.refreshToken : null;
+  const network =
+    raw.network === "public" || raw.network === "testnet"
+      ? raw.network
+      : "testnet";
+  const tokenExpiresAt =
+    typeof raw.tokenExpiresAt === "number" &&
+    Number.isFinite(raw.tokenExpiresAt)
+      ? raw.tokenExpiresAt
+      : null;
+
+  return {
+    walletAddress,
+    walletProviderId,
+    jwt,
+    refreshToken,
+    isAuthenticated: Boolean(raw.isAuthenticated && walletAddress && jwt),
+    network,
+    tokenExpiresAt,
+  };
+}
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
@@ -149,7 +215,9 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "chainlearn-auth",
-      partialize: (state) => ({
+      version: AUTH_STORE_VERSION,
+      migrate: migrateAuthState,
+      partialize: (state): PersistedAuthState => ({
         walletAddress: state.walletAddress,
         walletProviderId: state.walletProviderId,
         jwt: state.jwt,
