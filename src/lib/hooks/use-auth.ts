@@ -125,18 +125,10 @@ export function useAuth() {
   networkRef.current = network;
 
   const [walletError, setWalletError] = useState<WalletError | null>(null);
-  const walletErrorRef = useRef(walletError);
-  walletErrorRef.current = walletError;
   const [connectionStage, setConnectionStage] =
     useState<WalletConnectionStage>("idle");
 
   const connectWallet = useCallback(async () => {
-    // Local flag to track whether this invocation already set a specific
-    // walletError. Reading walletErrorRef.current is unreliable here because
-    // setWalletError() queues a state update — the ref is only synced on the
-    // next render, so it still reflects the pre-call value in the catch block,
-    // causing the not_installed error to always be re-classified (#511).
-    let walletErrorSetInThisCall = false;
     setIsConnecting(true);
     setConnectionStage("detect");
     clearError();
@@ -178,12 +170,9 @@ export function useAuth() {
       return address;
     } catch (err) {
       setConnectionStage("idle");
-      if (!walletErrorSetInThisCall) {
-        const walletErr = classifyWalletError(err, networkRef.current);
-        setWalletError(walletErr);
-        setError(walletErr.message);
-      }
-      setConnectionStage("idle");
+      const walletErr = classifyWalletError(err, networkRef.current);
+      setWalletError(walletErr);
+      setError(walletErr.message);
       throw err;
     } finally {
       setIsConnecting(false);

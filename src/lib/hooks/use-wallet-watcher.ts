@@ -22,6 +22,7 @@ import { normalizeNetwork, watchWalletChanges } from "@/lib/stellar/wallet";
  */
 export function useWalletWatcher(): void {
   const walletAddress = useAuthStore((s) => s.walletAddress);
+  const walletProviderId = useAuthStore((s) => s.walletProviderId);
   const network = useAuthStore((s) => s.network);
   const disconnect = useAuthStore((s) => s.disconnect);
   const setNetwork = useAuthStore((s) => s.setNetwork);
@@ -36,7 +37,10 @@ export function useWalletWatcher(): void {
   networkRef.current = network;
 
   useEffect(() => {
-    if (!walletAddress) return;
+    // This watcher is Freighter-specific. Do not observe another extension
+    // for Lobstr or Rabet sessions; those providers have no watcher yet.
+    // A null provider denotes a legacy Freighter session.
+    if (!walletAddress || (walletProviderId && walletProviderId !== "freighter")) return;
 
     const stop = watchWalletChanges((change) => {
       if (change.address && change.address !== walletAddressRef.current) {
@@ -56,5 +60,5 @@ export function useWalletWatcher(): void {
     });
 
     return stop;
-  }, [walletAddress, addToast, disconnect, setNetwork]);
+  }, [walletAddress, walletProviderId, addToast, disconnect, setNetwork]);
 }
