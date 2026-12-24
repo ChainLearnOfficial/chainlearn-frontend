@@ -22,10 +22,10 @@ export function RouteError({ error, reset }: RouteErrorProps) {
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-error-100 mb-4 animate-shake">
         <AlertTriangle className="h-8 w-8 text-error-500" />
       </div>
-      <h2 className="text-lg font-semibold text-gray-900 mb-2">
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
         Something went wrong
       </h2>
-      <p className="text-sm text-gray-500 max-w-md mb-6">
+      <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md mb-6">
         {error.message || "An unexpected error occurred."}
       </p>
       <Button onClick={reset} variant="outline" className="gap-2">

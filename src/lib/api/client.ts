@@ -235,7 +235,8 @@ class ApiClient {
    * then onSuccess interceptors (post-processing).
    */
   private async processResponse<T>(
-    response: Response
+    response: Response,
+    jwt?: string
   ): Promise<ApiResponse<T | null>> {
     let currentResponse = response;
     for (const interceptor of this.responseInterceptors) {
@@ -244,7 +245,7 @@ class ApiClient {
       }
     }
 
-    let data = await this.handleResponse<T>(currentResponse);
+    let data = await this.handleResponse<T>(currentResponse, jwt);
 
     for (const interceptor of this.responseInterceptors) {
       if (interceptor.onSuccess) {
@@ -283,14 +284,17 @@ class ApiClient {
   }
 
   private async handleResponse<T>(
-    response: Response
+    response: Response,
+    jwt?: string
   ): Promise<ApiResponse<T | null>> {
     if (!response.ok) {
-      if (response.status === 401) {
-        useAuthStore.getState().disconnect();
+      if (response.status === 401 && jwt) {
+        const session = useAuthStore.getState();
+        if (session.jwt === jwt) session.disconnect();
       }
-// A literal `null` body is valid JSON, so guard against it too.
-      const errorBody = (await response.json().catch(() => ({}))) ?? {};      throw new ApiError(
+      // A literal `null` body is valid JSON, so guard against it too.
+      const errorBody = (await response.json().catch(() => ({}))) ?? {};
+      throw new ApiError(
         response.status,
         errorBody.message || response.statusText,
         errorBody.code
@@ -606,7 +610,7 @@ class ApiClient {
         timeout
       );
       // #314: run response interceptors (onResponse -> handleResponse -> onSuccess)
-      const data = await this.processResponse<T>(response);
+      const data = await this.processResponse<T>(response, jwt);
       if (!bypassCache) {
         // #682: Skip caching if the epoch changed since request start
         // (cache was invalidated while this request was in flight).
@@ -652,7 +656,7 @@ class ApiClient {
         timeout
       );
       // #314: run response interceptors (onResponse -> handleResponse -> onSuccess)
-      const data = await this.processResponse<T>(response);
+      const data = await this.processResponse<T>(response, jwt);
       this.invalidateCache();
       return data;
     } catch (error) {
@@ -692,7 +696,7 @@ class ApiClient {
         signal,
         timeout
       );
-      const data = await this.processResponse<T>(response);
+      const data = await this.processResponse<T>(response, jwt);
       this.invalidateCache();
       return data;
     } catch (error) {
@@ -727,7 +731,7 @@ class ApiClient {
         timeout
       );
       // #314: run response interceptors (onResponse -> handleResponse -> onSuccess)
-      const data = await this.processResponse<T>(response);
+      const data = await this.processResponse<T>(response, jwt);
       this.invalidateCache();
       return data;
     } catch (error) {
@@ -759,7 +763,7 @@ class ApiClient {
         timeout
       );
       // #314: run response interceptors (onResponse -> handleResponse -> onSuccess)
-      const data = await this.processResponse<T>(response);
+      const data = await this.processResponse<T>(response, jwt);
       this.invalidateCache();
       return data;
     } catch (error) {

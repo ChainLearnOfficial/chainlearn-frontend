@@ -105,8 +105,8 @@ export default function CredentialsPage() {
     <div className="mx-auto max-w-4xl px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">My Credentials</h1>
-        <p className="text-gray-500 mt-1">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">My Credentials</h1>
+        <p className="text-gray-500 dark:text-gray-400 mt-1">
           Your verifiable on-chain credentials. Share them as proof of your
           skills.
         </p>
@@ -123,7 +123,7 @@ export default function CredentialsPage() {
           {/* Filters */}
           <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative max-w-md flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-400" />
               <Input
                 placeholder="Search by course or skill..."
                 value={search}
@@ -135,7 +135,7 @@ export default function CredentialsPage() {
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                   aria-label="Clear search"
                 >
                   ×
@@ -178,7 +178,7 @@ export default function CredentialsPage() {
 
           {filtered.length === 0 ? (
             <div className="text-center py-16">
-              <p className="text-gray-500">
+              <p className="text-gray-500 dark:text-gray-400">
                 No credentials match your filters.
               </p>
               <Button
@@ -196,7 +196,7 @@ export default function CredentialsPage() {
             <>
               {/* Badge showcase */}
               <div className="mb-8">
-                <h2 className="text-sm font-medium text-gray-500 mb-4 flex items-center gap-2">
+                <h2 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4 flex items-center gap-2">
                   <Shield className="h-4 w-4" />
                   Credential Badges
                 </h2>
@@ -213,7 +213,7 @@ export default function CredentialsPage() {
               </div>
 
               {/* Credential List */}
-              <h2 className="text-sm font-medium text-gray-500 mb-4">
+              <h2 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">
                 All Credentials
               </h2>
               <div className="space-y-3">

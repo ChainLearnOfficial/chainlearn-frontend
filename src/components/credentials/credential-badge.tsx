@@ -42,7 +42,7 @@ export function CredentialBadge({
       <Award className={cn("text-stellar-purple", sizes[size].icon)} />
       <p
         className={cn(
-          "mt-1 font-medium text-gray-900 text-center px-2 line-clamp-2",
+          "mt-1 font-medium text-gray-900 dark:text-gray-100 text-center px-2 line-clamp-2",
           sizes[size].text
         )}
       >

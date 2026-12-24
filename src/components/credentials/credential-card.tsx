@@ -68,10 +68,10 @@ export function CredentialCard({
               <Award className="h-6 w-6 text-white" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-gray-900 group-hover:text-primary-600 transition-colors">
+              <h3 className="font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary-600 dark:group-hover:text-primary-300 transition-colors">
                 {credential.courseTitle}
               </h3>
-              <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+              <div className="flex items-center gap-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
                 <Calendar className="h-3.5 w-3.5" />
                 <span>Issued {formatDate(credential.issuedAt)}</span>
               </div>

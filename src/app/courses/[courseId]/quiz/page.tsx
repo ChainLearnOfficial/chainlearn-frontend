@@ -87,7 +87,7 @@ export default function QuizPage({ params }: { params: { courseId: string } }) {
         <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
           Unable to Load Quiz
         </h2>
-        <p className="text-gray-500 mb-6">{error}</p>
+        <p className="text-gray-500 dark:text-gray-400 mb-6">{error}</p>
         <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
           <Button onClick={refetch}>Retry</Button>
           <Link href={`/courses/${courseId}`}>
@@ -104,7 +104,7 @@ export default function QuizPage({ params }: { params: { courseId: string } }) {
         <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
           Quiz Not Found
         </h2>
-        <p className="text-gray-500 mb-6">
+        <p className="text-gray-500 dark:text-gray-400 mb-6">
           There is no quiz generated for this course yet.
         </p>
         <div className="flex flex-col sm:flex-row justify-center items-center gap-4">

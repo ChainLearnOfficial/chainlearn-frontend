@@ -19,7 +19,7 @@ const BreadcrumbList = React.forwardRef<
   <ol
     ref={ref}
     className={cn(
-      "flex flex-wrap items-center gap-1.5 text-sm text-gray-500 sm:gap-2.5",
+      "flex flex-wrap items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 sm:gap-2.5",
       className
     )}
     {...props}
@@ -46,7 +46,7 @@ const BreadcrumbLink = React.forwardRef<
   <Link
     ref={ref}
     href={href}
-    className={cn("transition-colors hover:text-gray-900", className)}
+    className={cn("transition-colors hover:text-gray-900 dark:hover:text-gray-100", className)}
     {...props}
   />
 ));
@@ -61,7 +61,7 @@ const BreadcrumbPage = React.forwardRef<
     role="link"
     aria-disabled="true"
     aria-current="page"
-    className={cn("font-medium text-gray-900", className)}
+    className={cn("font-medium text-gray-900 dark:text-gray-100", className)}
     {...props}
   />
 ));
@@ -75,7 +75,7 @@ const BreadcrumbSeparator = ({
   <li
     role="presentation"
     aria-hidden="true"
-    className={cn("[&>svg]:h-3.5 [&>svg]:w-3.5 text-gray-300", className)}
+    className={cn("[&>svg]:h-3.5 [&>svg]:w-3.5 text-gray-300 dark:text-gray-600", className)}
     {...props}
   >
     {children ?? <ChevronRight />}

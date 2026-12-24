@@ -141,29 +141,29 @@ class ErrorBoundaryInner extends React.Component<
 
     return (
       <details className="mt-4 text-left">
-        <summary className="cursor-pointer flex items-center gap-2 text-xs font-medium text-gray-600 hover:text-gray-900 mb-2">
+        <summary className="cursor-pointer flex items-center gap-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 mb-2">
           <ChevronDown className="h-4 w-4" />
           Error Details (Developer)
         </summary>
-        <div className="bg-gray-50 rounded p-3 space-y-2 max-h-48 overflow-y-auto font-mono text-xs text-gray-700">
+        <div className="bg-gray-50 dark:bg-gray-800 rounded p-3 space-y-2 max-h-48 overflow-y-auto font-mono text-xs text-gray-700 dark:text-gray-300">
           {error && (
             <div>
-              <p className="font-semibold text-gray-900">Message:</p>
+              <p className="font-semibold text-gray-900 dark:text-gray-100">Message:</p>
               <p className="break-words whitespace-pre-wrap">{error.message}</p>
             </div>
           )}
           {error?.stack && (
             <div>
-              <p className="font-semibold text-gray-900">Stack:</p>
-              <p className="break-words whitespace-pre-wrap text-gray-600">
+              <p className="font-semibold text-gray-900 dark:text-gray-100">Stack:</p>
+              <p className="break-words whitespace-pre-wrap text-gray-600 dark:text-gray-300">
                 {error.stack}
               </p>
             </div>
           )}
           {errorInfo?.componentStack && (
             <div>
-              <p className="font-semibold text-gray-900">Component Stack:</p>
-              <p className="break-words whitespace-pre-wrap text-gray-600">
+              <p className="font-semibold text-gray-900 dark:text-gray-100">Component Stack:</p>
+              <p className="break-words whitespace-pre-wrap text-gray-600 dark:text-gray-300">
                 {errorInfo.componentStack}
               </p>
             </div>
@@ -196,14 +196,14 @@ class ErrorBoundaryInner extends React.Component<
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100 mb-4">
             <AlertTriangle className="h-8 w-8 text-red-500" />
           </div>
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
             Something went wrong
           </h2>
-          <p className="text-sm text-gray-600 max-w-md mb-2">
+          <p className="text-sm text-gray-600 dark:text-gray-300 max-w-md mb-2">
             We could not render this section. Try again or reload the page.
           </p>
           {retryCount > 0 && (
-            <p className="text-xs text-gray-500 mb-6">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-6">
               Retry attempt {retryCount}
             </p>
           )}

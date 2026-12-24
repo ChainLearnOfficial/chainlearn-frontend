@@ -74,7 +74,7 @@ export default function ModulePage({
   if (error || !module) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p role="alert" aria-live="polite" className="text-gray-500">
+        <p role="alert" aria-live="polite" className="text-gray-500 dark:text-gray-400">
           {error || "Module not found."}
         </p>
       </div>
@@ -93,7 +93,7 @@ export default function ModulePage({
         <div className="mb-6">
           <ProgressBar value={progressPercent} size="sm" />
           <p
-            className="mt-1 text-right text-xs text-gray-500"
+            className="mt-1 text-right text-xs text-gray-500 dark:text-gray-400"
             aria-live="polite"
           >
             {progressPercent}% complete
@@ -121,7 +121,7 @@ export default function ModulePage({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="text-gray-500 flex flex-col items-center">
+                  <div className="text-gray-500 dark:text-gray-400 flex flex-col items-center">
                     <PlayCircle className="h-12 w-12 mb-2 opacity-50" />
                     Video Content
                   </div>

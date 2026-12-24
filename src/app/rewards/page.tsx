@@ -66,8 +66,8 @@ export default function RewardsPage() {
     <div className="mx-auto max-w-4xl px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Rewards</h1>
-        <p className="text-gray-500 mt-1">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Rewards</h1>
+        <p className="text-gray-500 dark:text-gray-400 mt-1">
           Track your token balance and claim pending rewards.
         </p>
       </div>
@@ -92,7 +92,7 @@ export default function RewardsPage() {
       {/* Claimable Rewards */}
       {claimables.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
             <Gift className="h-5 w-5 text-stellar-purple" />
             Claimable Rewards
           </h2>
@@ -101,10 +101,10 @@ export default function RewardsPage() {
               <Card key={item.id}>
                 <CardContent className="flex items-center justify-between p-4">
                   <div>
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium text-gray-900 dark:text-gray-100">
                       {item.sourceTitle}
                     </p>
-                    <p className="text-xs text-gray-500 capitalize">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
                       {item.source}
                     </p>
                   </div>
@@ -123,7 +123,7 @@ export default function RewardsPage() {
 
       {/* History */}
       <section>
-        <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4 flex items-center gap-2">
           <TrendingUp className="h-5 w-5 text-stellar-purple" />
           Claim History
         </h2>

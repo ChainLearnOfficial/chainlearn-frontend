@@ -8,11 +8,11 @@ export default function NotFound() {
       <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-stellar-purple/10">
         <BookOpen className="h-8 w-8 text-stellar-purple" />
       </div>
-      <h1 className="mb-2 text-6xl font-bold text-gray-900">404</h1>
-      <h2 className="mb-4 text-xl font-semibold text-gray-700">
+      <h1 className="mb-2 text-6xl font-bold text-gray-900 dark:text-gray-100">404</h1>
+      <h2 className="mb-4 text-xl font-semibold text-gray-700 dark:text-gray-300">
         Module Not Found
       </h2>
-      <p className="mb-8 max-w-md text-gray-500">
+      <p className="mb-8 max-w-md text-gray-500 dark:text-gray-400">
         The module you are looking for does not exist or is not available.
         Return to the course overview to see all available modules.
       </p>

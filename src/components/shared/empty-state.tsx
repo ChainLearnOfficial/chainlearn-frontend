@@ -24,12 +24,12 @@ export function EmptyState({
         {Icon && (
           <Icon
             aria-hidden="true"
-            className="mx-auto h-12 w-12 text-gray-300 mb-4"
+            className="mx-auto h-12 w-12 text-gray-300 dark:text-gray-600 mb-4"
           />
         )}
-        <h3 className="text-lg font-semibold text-gray-900 mb-1">{title}</h3>
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-1">{title}</h3>
         {description && (
-          <p className="text-gray-500 mb-4 max-w-sm">{description}</p>
+          <p className="text-gray-500 dark:text-gray-400 mb-4 max-w-sm">{description}</p>
         )}
         {action && <div>{action}</div>}
       </CardContent>

@@ -54,7 +54,7 @@ class SectionErrorBoundary extends Component<
         <Card>
           <CardContent className="py-6 text-center">
             <AlertTriangle className="mx-auto h-5 w-5 text-amber-500 mb-2" />
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               {this.props.label} failed to load. Other sections are unaffected.
             </p>
           </CardContent>
@@ -70,7 +70,7 @@ function SectionError({ label, message }: { label: string; message: string }) {
     <Card>
       <CardContent className="py-6 text-center">
         <AlertTriangle className="mx-auto h-5 w-5 text-amber-500 mb-2" />
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-gray-300">
           {label}: {message}
         </p>
       </CardContent>
@@ -144,8 +144,8 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Welcome */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-gray-500 mt-1">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Dashboard</h1>
+        <p className="text-gray-500 dark:text-gray-400 mt-1">
           Welcome back! Continue your learning journey.
         </p>
       </div>
@@ -189,7 +189,7 @@ export default function DashboardPage() {
 
           <SectionErrorBoundary label="Recommendations">
             <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
                 Recommended for You
               </h2>
               {recommendedLoading ? (
@@ -201,7 +201,7 @@ export default function DashboardPage() {
                 />
               ) : recommended.length === 0 ? (
                 <Card>
-                  <CardContent className="py-6 text-center text-sm text-gray-500">
+                  <CardContent className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
                     <Link
                       href="/settings"
                       className="font-medium text-primary-600 underline underline-offset-4 hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded-sm"
@@ -226,7 +226,7 @@ export default function DashboardPage() {
           <SectionErrorBoundary label="Courses">
             <section className="mb-8">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-gray-900">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                   My Courses
                 </h2>
                 <Link href="/courses">
@@ -274,7 +274,7 @@ export default function DashboardPage() {
         <TabsContent value="credentials">
           <SectionErrorBoundary label="Credentials">
             <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
                 My Credentials
               </h2>
               {credentialsLoading ? (
@@ -311,7 +311,7 @@ export default function DashboardPage() {
             ) : (
               <>
                 <section className="mb-8">
-                  <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
                     Rewards Balance
                   </h2>
                   <Card>
@@ -322,7 +322,7 @@ export default function DashboardPage() {
                 </section>
 
                 <section>
-                  <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                  <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
                     Reward History
                   </h2>
                   <Card>

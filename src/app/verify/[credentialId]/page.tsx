@@ -52,10 +52,10 @@ export default function VerifyCredentialPage({
       {/* Header */}
       <div className="text-center mb-8">
         <Shield className="mx-auto h-12 w-12 text-stellar-purple mb-4" />
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
           Credential Verification
         </h1>
-        <p className="text-gray-500 mt-1">
+        <p className="text-gray-500 dark:text-gray-400 mt-1">
           On-chain verification of ChainLearn credentials.
         </p>
       </div>
@@ -64,10 +64,10 @@ export default function VerifyCredentialPage({
         <Card role="alert" aria-live="polite">
           <CardContent className="py-12 text-center">
             <XCircle className="mx-auto h-12 w-12 text-red-400 mb-4" />
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
               Verification Failed
             </h2>
-            <p className="text-sm text-gray-500">{failureReason}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{failureReason}</p>
           </CardContent>
         </Card>
       ) : (
@@ -102,18 +102,18 @@ export default function VerifyCredentialPage({
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="flex items-start gap-2 text-sm">
-                <BookOpen className="h-4 w-4 text-gray-400 mt-0.5" />
+                <BookOpen className="h-4 w-4 text-gray-400 dark:text-gray-400 mt-0.5" />
                 <div>
-                  <p className="text-gray-500">Course</p>
+                  <p className="text-gray-500 dark:text-gray-400">Course</p>
                   <p className="font-medium">
                     {credential.metadata.courseTitle}
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-2 text-sm">
-                <Calendar className="h-4 w-4 text-gray-400 mt-0.5" />
+                <Calendar className="h-4 w-4 text-gray-400 dark:text-gray-400 mt-0.5" />
                 <div>
-                  <p className="text-gray-500">Completed</p>
+                  <p className="text-gray-500 dark:text-gray-400">Completed</p>
                   <p className="font-medium">
                     {formatDate(credential.metadata.completionDate)}
                   </p>
@@ -123,8 +123,8 @@ export default function VerifyCredentialPage({
 
             <div className="rounded-lg bg-gray-50 p-3">
               <div className="flex items-center gap-2 text-sm">
-                <User className="h-4 w-4 text-gray-400" />
-                <span className="text-gray-500">Learner:</span>
+                <User className="h-4 w-4 text-gray-400 dark:text-gray-400" />
+                <span className="text-gray-500 dark:text-gray-400">Learner:</span>
                 <span className="font-mono text-xs">
                   {truncateAddress(credential.metadata.learnerAddress, 8)}
                 </span>
@@ -133,7 +133,7 @@ export default function VerifyCredentialPage({
 
             {credential.metadata.skills.length > 0 && (
               <div>
-                <p className="text-sm text-gray-500 mb-2">
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
                   Skills Demonstrated
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -157,29 +157,29 @@ export default function VerifyCredentialPage({
 
             {/* Issuer Contact Info */}
             <div className="rounded-lg bg-gray-50 p-3 mt-4 border border-gray-200">
-              <p className="text-sm font-medium text-gray-900 mb-1">
+              <p className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1">
                 Issuer Information
               </p>
-              <div className="flex items-center gap-2 text-sm text-gray-500">
+              <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
                 <Shield className="h-4 w-4" />
                 <span>ChainLearn Official</span>
               </div>
-              <div className="flex items-center gap-2 text-sm mt-1 text-gray-500">
+              <div className="flex items-center gap-2 text-sm mt-1 text-gray-500 dark:text-gray-400">
                 <span>Address:</span>
-                <span className="font-mono text-xs text-gray-600">
+                <span className="font-mono text-xs text-gray-600 dark:text-gray-300">
                   {credential.metadata.issuerAddress
                     ? truncateAddress(credential.metadata.issuerAddress, 8)
                     : "N/A"}
                 </span>
               </div>
-              <p className="text-xs text-gray-400 mt-2">
+              <p className="text-xs text-gray-400 dark:text-gray-400 mt-2">
                 For verification inquiries, please contact
                 support@chainlearn.org
               </p>
             </div>
 
             {verification.verifiedAt && (
-              <p className="text-xs text-gray-400 text-center pt-2">
+              <p className="text-xs text-gray-400 dark:text-gray-400 text-center pt-2">
                 Verified at {formatDate(verification.verifiedAt)}
               </p>
             )}

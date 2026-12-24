@@ -78,21 +78,28 @@ export function useCredentialDetail(credentialId: string) {
 
   useEffect(() => {
     if (!credentialId) {
+      setCredential(null);
+      setError(null);
       setLoading(false);
       return;
     }
     const controller = new AbortController();
     setLoading(true);
+    setCredential(null);
     setError(null);
     getCredential(credentialId, jwt ?? undefined, controller.signal)
-      .then(setCredential)
+      .then((data) => {
+        if (!controller.signal.aborted) setCredential(data);
+      })
       .catch((err) => {
-        if (isAbortError(err)) return;
+        if (controller.signal.aborted || isAbortError(err)) return;
         const message =
           err instanceof Error ? err.message : "Failed to load credential";
         setError(message);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
     return () => controller.abort();
   }, [credentialId, jwt]);
 

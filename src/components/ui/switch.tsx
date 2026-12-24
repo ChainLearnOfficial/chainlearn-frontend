@@ -50,7 +50,7 @@ const Switch = React.forwardRef<
       <label
         htmlFor={switchId}
         className={cn(
-          "text-sm font-medium text-gray-900 select-none",
+          "text-sm font-medium text-gray-900 dark:text-gray-100 select-none",
           disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
         )}
       >
