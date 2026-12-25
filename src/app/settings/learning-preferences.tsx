@@ -32,11 +32,14 @@ export function LearningPreferences({
     <>
       {/* Pace */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label
+          htmlFor="settings-learning-pace"
+          className="text-sm font-medium text-gray-700 dark:text-gray-300"
+        >
           Learning Pace
         </label>
         <Select value={pace} onValueChange={(v) => setPace(v as Pace)}>
-          <SelectTrigger>
+          <SelectTrigger id="settings-learning-pace">
             <SelectValue placeholder="Select pace" />
           </SelectTrigger>
           <SelectContent>
@@ -51,11 +54,14 @@ export function LearningPreferences({
 
       {/* Language */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label
+          htmlFor="settings-preferred-language"
+          className="text-sm font-medium text-gray-700 dark:text-gray-300"
+        >
           Preferred Language
         </label>
         <Select value={language} onValueChange={setLanguage}>
-          <SelectTrigger>
+          <SelectTrigger id="settings-preferred-language">
             <SelectValue placeholder="Select language" />
           </SelectTrigger>
           <SelectContent>

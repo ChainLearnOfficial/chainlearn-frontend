@@ -159,7 +159,11 @@ export default function OnboardingPage() {
           This will be displayed on your profile.
         </p>
       </div>
+      <label htmlFor="onboarding-display-name" className="sr-only">
+        Display name
+      </label>
       <Input
+        id="onboarding-display-name"
         placeholder="Your display name"
         value={displayName}
         onChange={(e) => setDisplayName(e.target.value)}
