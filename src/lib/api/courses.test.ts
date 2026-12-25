@@ -1,6 +1,33 @@
-import { describe, expect, it } from "vitest";
-import { parseModuleContent } from "./courses";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { parseModuleContent, markModuleComplete } from "./courses";
 import type { Module, ModuleContent } from "@/types/course";
+
+vi.mock("./client", () => ({
+  apiClient: {
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+  },
+  requireApiData: vi.fn((data: unknown) => {
+    if (data == null) {
+      throw new Error("The API returned an empty response body.");
+    }
+    return data;
+  }),
+}));
+
+vi.mock("./auth", () => ({
+  getValidToken: vi.fn(),
+}));
+
+import { apiClient } from "./client";
+import { getValidToken } from "./auth";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(getValidToken).mockResolvedValue("valid-jwt");
+});
 
 function createModule(
   contentType: Module["contentType"],
@@ -48,5 +75,35 @@ describe("parseModuleContent", () => {
     expect(parseModuleContent(createModule("interactive", content))).toBe(
       content
     );
+  });
+});
+
+describe("markModuleComplete", () => {
+  it("treats a 204 No Content response as success", async () => {
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      data: null,
+      success: true,
+    } as never);
+
+    await expect(
+      markModuleComplete("course-1", "module-1", "fallback")
+    ).resolves.toEqual({ success: true });
+    expect(apiClient.post).toHaveBeenCalledWith(
+      "/courses/course-1/modules/module-1/complete",
+      {},
+      "valid-jwt",
+      undefined
+    );
+  });
+
+  it("returns the server result when a body is present", async () => {
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      data: { success: false },
+      success: true,
+    } as never);
+
+    await expect(
+      markModuleComplete("course-1", "module-1", "fallback")
+    ).resolves.toEqual({ success: false });
   });
 });

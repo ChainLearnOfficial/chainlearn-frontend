@@ -253,5 +253,5 @@ export async function revokeSession(
     token,
     signal
   );
-  return requireApiData(response.data);
+  return response.data ?? { success: true };
 }
